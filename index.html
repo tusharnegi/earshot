@@ -79,6 +79,12 @@
   #reset{margin-top:14px;background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px}
   footer{padding:6px 24px 28px;color:var(--dim);font-size:12px;max-width:1200px}
   button,select,summary{touch-action:manipulation}
+  .chips{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--dim);font-size:13px;min-height:34px}
+  .chips button.on{border-color:var(--accent);color:var(--accent)}
+  .choice small{display:block;font-size:11px;font-weight:400;color:var(--dim);margin-top:2px}
+  .choice.correct small,.choice.wrong small{color:inherit}
+  .tip{color:var(--dim);font-weight:400;font-size:14px;margin-top:4px}
   .setbox>summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:12px;list-style-position:inside}
   .setbox>summary span{color:var(--text)}
   .setbox[open]>summary span{display:none}
@@ -86,7 +92,7 @@
     header{padding:12px 16px}
     .vol input{width:110px}
     nav{padding:12px 16px 0}
-    nav button{flex:1 1 40%;padding:10px 8px}
+    nav button{flex:1 1 30%;padding:10px 4px}
     main{padding:12px 12px 18px;gap:12px}
     .card{padding:14px}
     .settings{gap:10px}
@@ -138,7 +144,9 @@
   <button data-mode="tone">Tone ID</button>
   <button data-mode="boost">EQ Boost</button>
   <button data-mode="cut">EQ Cut</button>
-  <button data-mode="gain">Gain Change</button>
+  <button data-mode="gain">Gain</button>
+  <button data-mode="intervals">Intervals</button>
+  <button data-mode="degrees" title="Scale degrees in a key (functional ear training)">Scale Degrees</button>
 </nav>
 
 <main>
@@ -157,6 +165,19 @@
         <select data-key="amount"><option>15</option><option>12</option><option>9</option><option>6</option><option>3</option></select></label>
       <label data-for="gain">Difficulty
         <select data-key="gainLevel"><option value="easy">Easy (±3, ±6 dB)</option><option value="medium">Medium (±1–3 dB)</option><option value="hard">Hard (±0.5–1.5 dB)</option></select></label>
+      <label data-for="intervals">Intervals
+        <select data-key="ivSet"><option value="simple">Simple (M3, P5, P8)</option><option value="diatonic">Diatonic (M2 M3 P4 P5 M6 M7 P8)</option><option value="all">All (m2–P8)</option><option value="custom">Custom…</option></select></label>
+      <label data-for="intervals">Direction
+        <select data-key="ivDir"><option value="up">Ascending</option><option value="down">Descending</option><option value="both">Asc + desc</option><option value="harm">Harmonic (together)</option></select></label>
+      <label data-for="intervals">Root
+        <select data-key="ivRoot"><option value="random">Random note</option><option value="fixed">Always C4</option></select></label>
+      <label data-for="degrees">Notes
+        <select data-key="degSet"><option value="135">1, 3, 5</option><option value="diatonic">Major scale (1–7)</option><option value="chromatic">Chromatic (all 12)</option></select></label>
+      <label data-for="degrees">Key
+        <select data-key="degKey"><option value="random">Random key</option><option value="fixed">Always C</option></select></label>
+      <label data-for="intervals degrees">Speed
+        <select data-key="speed"><option value="slow">Slow</option><option value="medium">Medium</option><option value="fast">Fast</option></select></label>
+      <div data-for="intervals" data-iv="custom" class="chips" id="ivChips"></div>
       <label data-for="boost cut gain">Source
         <select data-key="source"><option value="song">Popular songs</option><option value="pink">Pink noise</option><option value="white">White noise</option><option value="file">My audio file</option></select></label>
       <label data-for="boost cut gain" data-src="song">Song
@@ -225,11 +246,30 @@ const fmtF = f => f >= 1000 ? +(f/1000).toFixed(2) + 'k' : String(f);
 const fmtFull = f => f >= 1000 ? +(f/1000).toFixed(2) + ' kHz' : f + ' Hz';
 const fmtDb = d => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB';
 const dbToGain = d => Math.pow(10, d/20);
-const isFreqMode = m => m !== 'gain';
+const isFreqMode = m => ['tone','boost','cut'].includes(m);
+const isMusic = m => m === 'intervals' || m === 'degrees';
+const hasSource = m => ['boost','cut','gain'].includes(m);   // modes that play songs / noise / a file
+const IV = ['P1','m2','M2','m3','M3','P4','TT','P5','m6','M6','m7','M7','P8'];
+const IV_NAME = ['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
+const IV_SETS = { simple:[4,7,12], diatonic:[2,4,5,7,9,11,12], all:[1,2,3,4,5,6,7,8,9,10,11,12] };
+// well-known melodies that start with each interval (titles only)
+const IV_UP = { 1:'Jaws', 2:'Happy Birthday', 3:'Greensleeves', 4:'When the Saints Go Marching In', 5:'Here Comes the Bride',
+  6:'The Simpsons theme', 7:'Star Wars main theme', 8:'The Entertainer', 9:'My Bonnie Lies Over the Ocean',
+  10:'Star Trek (original theme)', 11:'Take On Me (chorus)', 12:'Somewhere Over the Rainbow' };
+const IV_DOWN = { 1:'Für Elise', 2:'Mary Had a Little Lamb', 3:'Hey Jude', 4:'Swing Low, Sweet Chariot', 7:'The Flintstones theme',
+  9:'Nobody Knows the Trouble I\'ve Seen' };
+const DEG = ['1','♭2','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
+const SOL = ['Do','Ra','Re','Me','Mi','Fa','Fi','Sol','Le','La','Te','Ti'];
+const DEG_SETS = { '135':[0,4,7], diatonic:[0,2,4,5,7,9,11], chromatic:[0,1,2,3,4,5,6,7,8,9,10,11] };
+const MAJOR = [0,2,4,5,7,9,11,12];
+const NOTE = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const noteName = m => NOTE[m % 12] + (Math.floor(m / 12) - 1);
+const SPEED = { slow:1.4, medium:1, fast:0.7 };
 
 // ---------- persisted state ----------
 const settings = Object.assign(
-  { bands:'oct', choices:'4', lo:'63', hi:'16000', amount:'12', source:'song', songOrder:'random', gainLevel:'easy', volume:0.3, auto:false },
+  { bands:'oct', choices:'4', lo:'63', hi:'16000', amount:'12', source:'song', songOrder:'random', gainLevel:'easy', volume:0.3, auto:false,
+    ivSet:'diatonic', ivCustom:[3,4,7,12], ivDir:'up', ivRoot:'random', degSet:'diatonic', degKey:'random', speed:'medium' },
   JSON.parse(localStorage.getItem('earshot.settings') || '{}'));
 if (!settings.v2){ settings.source = 'song'; settings.v2 = true; }
 const saveSettings = () => localStorage.setItem('earshot.settings', JSON.stringify(settings));
@@ -316,7 +356,40 @@ const engine = {
     this.dry.gain.setTargetAtTime(on ? 0 : 1, t, tc);
     this.trim.gain.setTargetAtTime(on ? dbToGain(trimDb) : 1, t, tc);
   },
-  setVolume(v){ if (this.ctx) this.vol.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
+  setVolume(v){ if (this.ctx) this.vol.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); },
+  // ---- synthesized piano-like voice for interval / scale-degree questions ----
+  voices: [],
+  playNotes(events){            // events: [{ m: midi note, t: start (s), d: duration (s), v: velocity }]
+    this.init(); this.ctx.resume();
+    const ctx = this.ctx, now = ctx.currentTime;
+    if (!this.notes){ this.notes = ctx.createGain(); this.notes.connect(this.vol); }
+    const g = this.notes.gain;     // quick fade-out of anything still ringing, then play
+    g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + 0.025);
+    this.voices.forEach(o => { try { o.stop(now + 0.03); } catch(e){} }); this.voices = [];
+    const t0 = now + 0.05;
+    g.setValueAtTime(1, t0 - 0.01);
+    let end = t0;
+    for (const e of events){ this.pianoNote(e.m, t0 + e.t, e.d, e.v ?? 0.22); end = Math.max(end, t0 + e.t + e.d); }
+    return (end - now) * 1000;
+  },
+  pianoNote(m, t, d, v){
+    const ctx = this.ctx, f = 440 * Math.pow(2, (m - 69) / 12);
+    const amps = [1, .55, .3, .18, .1, .06], B = 0.0004;
+    const out = ctx.createGain(); out.gain.value = v; out.connect(this.notes);
+    amps.forEach((a, i) => {
+      const n = i + 1, fn = f * n * Math.sqrt(1 + B * n * n);
+      if (fn > 16000) return;
+      const o = ctx.createOscillator(), e = ctx.createGain();
+      o.frequency.value = fn;
+      e.gain.setValueAtTime(0, t);
+      e.gain.linearRampToValueAtTime(a, t + 0.006);
+      e.gain.setTargetAtTime(0, t + 0.006, 1.1 / Math.sqrt(n) * (f < 200 ? 1.4 : 1));   // natural decay
+      e.gain.setTargetAtTime(0, t + d, 0.07);                                        // key release
+      o.connect(e); e.connect(out);
+      o.start(t); o.stop(t + d + 0.5);
+      this.voices.push(o);
+    });
+  }
 };
 
 // ---------- question logic ----------
@@ -335,14 +408,28 @@ function window_(pool, idx, n){
   const s = minS + Math.floor(Math.random() * (maxS - minS + 1));
   return pool.slice(s, s + n);
 }
+function ivPool(){
+  const set = settings.ivSet === 'custom' ? settings.ivCustom.slice().sort((a,b) => a-b) : IV_SETS[settings.ivSet];
+  return set.length >= 2 ? set : IV_SETS.diatonic;
+}
 function newQuestion(){
   let pool, n;
   if (mode === 'gain'){ pool = GAINSETS[settings.gainLevel]; n = pool.length; }
+  else if (mode === 'intervals'){ pool = ivPool(); n = pool.length; }
+  else if (mode === 'degrees'){ pool = DEG_SETS[settings.degSet]; n = pool.length; }
   else { pool = freqPool(); n = settings.choices === 'all' ? pool.length : +settings.choices; }
   let idx = Math.floor(Math.random() * pool.length);
   if (q && pool[idx] === q.answer && pool.length > 1) idx = (idx + 1 + Math.floor(Math.random()*(pool.length-1))) % pool.length;
   q = { answer: pool[idx], choices: window_(pool, idx, n), answered:false, guess:null, preview:null };
   processed = true;
+  if (isMusic(mode)){
+    q.dir = settings.ivDir === 'both' ? (Math.random() < .5 ? 'up' : 'down') : settings.ivDir;
+    q.root = settings.ivRoot === 'fixed' ? 60 : 48 + Math.floor(Math.random() * 20);       // C3–G4
+    q.tonic = settings.degKey === 'fixed' ? 60 : 55 + Math.floor(Math.random() * 12);      // G3–F♯4
+    render();
+    if (engine.ctx && engine.ctx.state === 'running') playQuestion();    // after the first tap, questions play by themselves
+    return;
+  }
   render();
   const wantNewSong = usingSongs() && (settings.songOrder === 'random' || !engine.songBuf);
   if (wantNewSong){
@@ -376,13 +463,16 @@ function answer(i){
   if (v === undefined) return;
   if (q.answered){ // learning mode: preview this option
     q.preview = v; processed = true;
-    applyAudio(false); render(); return;
+    if (isMusic(mode)) playMusic(v, false, mode === 'degrees'); else applyAudio(false);
+    render(); return;
   }
   q.answered = true; q.guess = v;
   const ok = v === q.answer;
   record(ok);
   render();
-  if (ok && settings.auto) setTimeout(() => { if (q.answered && q.guess === v) newQuestion(); }, 900);
+  let wait = 900;
+  if (mode === 'degrees') wait = playMusic(q.answer, false, true) + 400;   // hear the note resolve to the tonic
+  if (ok && settings.auto) setTimeout(() => { if (q.answered && q.guess === v) newQuestion(); }, wait);
 }
 
 // ---------- stats ----------
@@ -398,26 +488,35 @@ function record(ok){
 }
 
 // ---------- rendering ----------
-const label = v => mode === 'gain' ? fmtDb(v) : fmtFull(v);
-const fullLabel = v => mode === 'gain' ? fmtDb(v) : fmtFull(v);
+const label = v => mode === 'gain' ? fmtDb(v) : mode === 'intervals' ? IV[v] : mode === 'degrees' ? DEG[v] : fmtFull(v);
+const subLabel = v => mode === 'intervals' ? IV_NAME[v] : mode === 'degrees' ? SOL[v] : '';
+const fullLabel = v => mode === 'gain' ? fmtDb(v) : mode === 'intervals' ? IV_NAME[v]
+  : mode === 'degrees' ? `${DEG[v]} · ${SOL[v]}` : fmtFull(v);
 
 function render(){
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   document.querySelectorAll('[data-for]').forEach(el => {
-    el.hidden = !el.dataset.for.split(' ').includes(mode) || (el.dataset.src && el.dataset.src !== settings.source);
+    el.hidden = !el.dataset.for.split(' ').includes(mode) || (el.dataset.src && el.dataset.src !== settings.source)
+      || (el.dataset.iv && settings.ivSet !== 'custom');
   });
   const prompts = {
     tone: 'What frequency is this tone?',
     boost: `Which frequency is boosted by ${settings.amount} dB?`,
     cut: `Which frequency is cut by ${settings.amount} dB?`,
-    gain: 'How much louder or quieter is B than A?'
+    gain: 'How much louder or quieter is B than A?',
+    intervals: settings.ivDir === 'harm' ? 'What interval do the two notes make?' : 'What interval did you hear?',
+    degrees: 'After the cadence, which scale degree is the last note?'
   };
   $('#prompt').textContent = prompts[mode];
   const src = { song:'Songs', pink:'Pink noise', white:'White noise', file:'My file' }[settings.source];
-  $('#setSummary').textContent = '· ' + (mode === 'gain' ? [settings.gainLevel[0].toUpperCase() + settings.gainLevel.slice(1), src]
+  const cap = x => x[0].toUpperCase() + x.slice(1);
+  $('#setSummary').textContent = '· ' + (mode === 'intervals' ? [settings.ivSet === 'custom' ? settings.ivCustom.length + ' intervals' : cap(settings.ivSet),
+      { up:'ascending', down:'descending', both:'asc + desc', harm:'harmonic' }[settings.ivDir], settings.speed]
+    : mode === 'degrees' ? [{ '135':'1-3-5', diatonic:'Major scale', chromatic:'Chromatic' }[settings.degSet], settings.degKey === 'fixed' ? 'key of C' : 'random key', settings.speed]
+    : mode === 'gain' ? [cap(settings.gainLevel), src]
     : [settings.bands === 'third' ? '⅓ oct' : 'Octave', settings.choices === 'all' ? 'all choices' : settings.choices + ' choices',
        ...(mode === 'tone' ? [] : [settings.amount + ' dB', src])]).join(' · ');
-  $('#ab').hidden = mode === 'tone';
+  $('#ab').hidden = !hasSource(mode);
   $('#abA').textContent = mode === 'gain' ? 'A · Reference' : 'Flat';
   $('#abB').textContent = mode === 'gain' ? 'B · Changed' : (mode === 'cut' ? 'EQ (cut)' : 'EQ (boost)');
 
@@ -431,7 +530,7 @@ function render(){
       else if (v === q.guess) b.classList.add('wrong');
       if (v === q.preview) b.classList.add('preview');
     }
-    b.innerHTML = (i < 10 ? `<span class="k">${(i+1)%10}</span>` : '') + label(v);
+    b.innerHTML = (i < 10 ? `<span class="k">${(i+1)%10}</span>` : '') + label(v) + (subLabel(v) ? `<small>${subLabel(v)}</small>` : '');
     b.onclick = () => answer(i);
     box.appendChild(b);
   });
@@ -440,7 +539,17 @@ function render(){
   if (!q.answered){ fb.textContent = ''; fb.className = 'feedback'; }
   else if (q.guess === q.answer){ fb.textContent = `✓ Correct — ${fullLabel(q.answer)}`; fb.className = 'feedback good'; }
   else { fb.textContent = `✗ It was ${fullLabel(q.answer)} (you picked ${fullLabel(q.guess)})`; fb.className = 'feedback bad'; }
-  if (q.answered) fb.textContent += q.preview != null ? `  ·  previewing ${fullLabel(q.preview)}` : '  ·  click any choice to hear it';
+  if (q.answered) fb.textContent += q.preview != null ? `  ·  playing ${fullLabel(q.preview)}` : '  ·  click any choice to hear it';
+  if (q.answered && isMusic(mode)){
+    const tip = document.createElement('div'); tip.className = 'tip';
+    if (mode === 'intervals'){
+      const lo = noteName(q.root), hi = noteName(q.root + q.answer);
+      const song = (q.dir === 'down' ? IV_DOWN : IV_UP)[q.answer];
+      tip.textContent = (q.dir === 'down' ? `${hi} down to ${lo}` : q.dir === 'harm' ? `${lo} + ${hi}` : `${lo} up to ${hi}`)
+        + (song ? ` · think “${song}”` + (q.dir === 'harm' ? ' (ascending)' : '') : '');
+    } else tip.textContent = `Key of ${NOTE[q.tonic % 12]} major · the note was ${NOTE[(q.tonic + q.answer) % 12]}`;
+    fb.appendChild(tip);
+  }
 
   renderRuler(); updateTransport(); renderStats();
 }
@@ -461,12 +570,12 @@ function renderRuler(){
 
 function updateTransport(){
   const p = $('#play');
-  p.textContent = engine.playing ? '■ Stop' : '▶ Play';
+  p.textContent = isMusic(mode) ? '▶ Play again' : engine.playing ? '■ Stop' : '▶ Play';
   p.classList.toggle('playing', engine.playing);
   $('#abA').classList.toggle('on', !processed);
   $('#abB').classList.toggle('on', processed);
   let hint = '';
-  if (mode !== 'tone' && settings.source === 'file' && !engine.fileBuf) hint = 'Choose an audio file (using pink noise until then)';
+  if (hasSource(mode) && settings.source === 'file' && !engine.fileBuf) hint = 'Choose an audio file (using pink noise until then)';
   if (usingSongs() && songLoading) hint = song ? 'Loading song…' : 'Loading starter playlist…';
   else if (usingSongs() && !playlist.length) hint = 'Playlist is empty — search below to add songs';
   $('#hint').textContent = hint;
@@ -503,8 +612,10 @@ function initControls(){
 
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
     mode = b.dataset.mode; localStorage.setItem('earshot.mode', mode);
-    const was = engine.playing; q = null; newQuestion();
-    if (was) applyAudio(true);
+    const was = engine.playing; q = null;
+    if (isMusic(mode)) engine.stop();
+    newQuestion();
+    if (was && !isMusic(mode)) applyAudio(true);
   });
   $('#play').onclick = togglePlay;
   $('#abA').onclick = () => setAB(false);
@@ -527,12 +638,48 @@ function initControls(){
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
     if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
-    else if (e.key === 'b' || e.key === 'B'){ if (mode !== 'tone') setAB(!processed); }
+    else if (e.key === 'b' || e.key === 'B'){ if (hasSource(mode)) setAB(!processed); }
     else if (e.key === 'Enter'){ e.preventDefault(); newQuestion(); }
     else if (/^[0-9]$/.test(e.key)){ answer(e.key === '0' ? 9 : +e.key - 1); }
   });
 }
+function playQuestion(){ return playMusic(q.answer, true); }   // degrees: cadence, then the note
+// play an interval, or a scale degree (optionally after a I–IV–V–I cadence, optionally resolving to the tonic)
+function playMusic(v, withCadence, resolveOnly){
+  const k = SPEED[settings.speed], ev = [];
+  if (mode === 'intervals'){
+    const lo = q.root, hi = q.root + v, d = 0.8 * k;
+    if (q.dir === 'harm'){ ev.push({ m:lo, t:0, d:d*1.8 }, { m:hi, t:0, d:d*1.8 }); }
+    else { const [a, b] = q.dir === 'down' ? [hi, lo] : [lo, hi]; ev.push({ m:a, t:0, d }, { m:b, t:d, d:d*1.3 }); }
+  } else {
+    const T = q.tonic; let t = 0;
+    if (withCadence && !resolveOnly){
+      const cd = 0.62 * k;
+      [[[0,4,7], 0], [[0,5,9], 5], [[-1,2,7], -5], [[0,4,7], 0]].forEach(([chord, bass]) => {
+        ev.push({ m:T + bass - 12, t, d:cd*0.95, v:.16 });
+        chord.forEach(c => ev.push({ m:T + c, t, d:cd*0.95, v:.13 }));
+        t += cd;
+      });
+      t += 0.45 * k;
+    }
+    const nd = 0.75 * k;
+    if (!resolveOnly){ ev.push({ m:T + v, t, d:nd*1.4, v:.26 }); }
+    else {
+      // resolve stepwise through the major scale: degrees below the 5th fall to 1, the rest rise to the octave
+      const path = [v];
+      if (v < 7){ for (let i = MAJOR.length - 1; i >= 0; i--) if (MAJOR[i] < v) path.push(MAJOR[i]); }
+      else { for (const s of MAJOR) if (s > v) path.push(s); }
+      path.forEach((s, i) => ev.push({ m:T + s, t:t + i * nd * 0.6, d:i === path.length - 1 ? nd*1.6 : nd*0.6, v:.24 }));
+    }
+  }
+  return engine.playNotes(ev);   // ms until it finishes
+}
 async function togglePlay(){
+  if (isMusic(mode)){
+    engine.init(); engine.ctx.resume();
+    if (q.answered && mode === 'degrees') playMusic(q.preview ?? q.answer, false, true); else playQuestion();
+    return;
+  }
   if (engine.playing){ engine.stop(); updateTransport(); return; }
   engine.init(); engine.ctx.resume();
   if (usingSongs() && !engine.songBuf) await pickSong();
@@ -572,7 +719,7 @@ const STARTER = [
 let playlist = JSON.parse(localStorage.getItem('earshot.playlist') || 'null');
 let song = null, songLoading = false;
 const songCache = new Map();
-const usingSongs = () => mode !== 'tone' && settings.source === 'song';
+const usingSongs = () => hasSource(mode) && settings.source === 'song';
 const savePlaylist = () => localStorage.setItem('earshot.playlist', JSON.stringify(playlist));
 // same song = same title (ignoring "(Remix)", "(feat. …)" etc.) by the same lead artist
 const songKey = it => it.t.toLowerCase().replace(/\s*[\(\[].*$/, '').replace(/[^a-z0-9]/g, '') + '|' +
@@ -705,6 +852,17 @@ function setAB(on){
 }
 
 $('#setbox').open = !matchMedia('(max-width:600px)').matches;
+function renderChips(){
+  $('#ivChips').innerHTML = IV.slice(1).map((n, i) => `<button data-s="${i+1}" class="${settings.ivCustom.includes(i+1) ? 'on' : ''}" title="${IV_NAME[i+1]}">${n}</button>`).join('');
+}
+$('#ivChips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = +b.dataset.s, cur = settings.ivCustom;
+  if (cur.includes(s)){ if (cur.length <= 2) return; settings.ivCustom = cur.filter(x => x !== s); }
+  else settings.ivCustom = [...cur, s];
+  saveSettings(); renderChips(); newQuestion();
+};
+renderChips();
 initControls();
 initSongs();
 newQuestion();
