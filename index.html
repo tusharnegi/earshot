@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earshot — Ear Training for Audio Engineers</title>
+<meta name="description" content="Ear training for audio engineers: identify frequencies, EQ boosts and cuts, and gain changes on popular songs or noise.">
+<meta name="theme-color" content="#0e1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Earshot">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root{
+    --bg:#0e1014; --panel:#161920; --panel2:#1d212a; --line:#2a2f3a;
+    --text:#e8eaf0; --dim:#8b93a5; --accent:#f5a524; --good:#3ecf8e; --bad:#ff5c5c; --info:#6aa8ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  button,select,input{font:inherit;color:inherit}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line)}
+  .logo{font-weight:700;font-size:20px;letter-spacing:.3px}
+  .logo span{color:var(--accent)}
+  .logo small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
+  .vol{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px}
+  .vol input{width:140px;accent-color:var(--accent)}
+  nav{display:flex;gap:6px;padding:14px 24px 0;flex-wrap:wrap}
+  nav button{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;color:var(--dim)}
+  nav button.on{background:var(--accent);border-color:var(--accent);color:#1a1200;font-weight:600}
+  main{display:grid;grid-template-columns:1fr 300px;gap:20px;padding:18px 24px;max-width:1200px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .settings{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px}
+  .settings label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+  .settings select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-transform:none;letter-spacing:0;font-size:14px}
+  .settings .file{justify-content:flex-end}
+  .settings .file input{font-size:12px;color:var(--dim);text-transform:none;letter-spacing:0}
+  .prompt{font-size:22px;font-weight:600;margin:6px 0 16px}
+  .transport{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+  #play{background:var(--accent);color:#1a1200;border:0;border-radius:12px;padding:12px 22px;font-weight:700;cursor:pointer;min-width:120px}
+  #play.playing{background:var(--panel2);color:var(--accent);outline:1px solid var(--accent)}
+  .ab{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .ab button{background:var(--panel2);border:0;padding:12px 18px;cursor:pointer;color:var(--dim)}
+  .ab button.on{background:var(--info);color:#06142b;font-weight:600}
+  .hint{color:var(--dim);font-size:13px}
+  .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+  .choice{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 8px;cursor:pointer;font-weight:600;font-size:16px}
+  .choice:hover{border-color:var(--accent)}
+  .choice .k{position:absolute;top:4px;left:7px;font-size:10px;color:var(--dim);font-weight:400}
+  .choice.correct{background:rgba(62,207,142,.18);border-color:var(--good);color:var(--good)}
+  .choice.wrong{background:rgba(255,92,92,.15);border-color:var(--bad);color:var(--bad)}
+  .choice.preview{outline:2px solid var(--info)}
+  .feedback{min-height:28px;margin:16px 0 6px;font-weight:600}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .ruler{position:relative;height:46px;margin:10px 0 4px;border-top:1px solid var(--line);display:none}
+  .ruler.show{display:block}
+  .ruler .tick{position:absolute;top:0;height:6px;border-left:1px solid var(--line)}
+  .ruler .tl{position:absolute;top:8px;transform:translateX(-50%);font-size:10px;color:var(--dim)}
+  .ruler .mark{position:absolute;top:-9px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%)}
+  .ruler .mark.a{background:var(--good)} .ruler .mark.g{background:var(--bad)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+  #next{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:600}
+  .auto{font-size:13px;color:var(--dim);display:flex;gap:6px;align-items:center}
+  .auto input{accent-color:var(--accent)}
+  aside h3{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .kpi{background:var(--panel2);border-radius:10px;padding:10px}
+  .kpi b{display:block;font-size:22px}
+  .kpi span{font-size:12px;color:var(--dim)}
+  .bars{display:flex;flex-direction:column;gap:5px;max-height:420px;overflow:auto}
+  .bar{display:grid;grid-template-columns:62px 1fr 40px;gap:8px;align-items:center;font-size:12px}
+  .bar .track{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:4px}
+  .bar em{color:var(--dim);font-style:normal;text-align:right}
+  .empty{color:var(--dim);font-size:13px}
+  #reset{margin-top:14px;background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px}
+  footer{padding:6px 24px 28px;color:var(--dim);font-size:12px;max-width:1200px}
+  button,select,summary{touch-action:manipulation}
+  .setbox>summary{cursor:pointer;color:var(--dim);font-size:13px;margin-bottom:12px;list-style-position:inside}
+  .setbox>summary span{color:var(--text)}
+  .setbox[open]>summary span{display:none}
+  @media (max-width:600px){
+    header{padding:12px 16px}
+    .vol input{width:110px}
+    nav{padding:12px 16px 0}
+    nav button{flex:1 1 40%;padding:10px 8px}
+    main{padding:12px 12px 18px;gap:12px}
+    .card{padding:14px}
+    .settings{gap:10px}
+    .settings label{flex:1 1 40%}
+    .settings select,#searchForm input{font-size:16px;width:100%}
+    .prompt{font-size:19px}
+    #play{flex:1}
+    .ab{flex:1 1 100%}.ab button{flex:1}
+    .choices{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+    .choice{padding:16px 6px}
+    .choices.few{grid-template-columns:1fr 1fr}
+    .kbd-only{display:none}
+    footer{padding:6px 16px 24px}
+  }
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+  .ghost{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .ghost:hover{border-color:var(--accent);color:var(--text)}
+  .songbar{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:18px;flex-wrap:wrap}
+  .songbar img{width:44px;height:44px;border-radius:6px;background:var(--line);object-fit:cover}
+  .songbar img:not([src]){visibility:hidden}
+  .np{flex:1;min-width:140px;display:flex;flex-direction:column}
+  .np span{color:var(--dim);font-size:13px}
+  .songbar a{color:var(--dim);font-size:11px}
+  .songs{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+  .songs summary{cursor:pointer;color:var(--dim);font-size:14px}
+  .songs h4{margin:16px 0 8px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+  #searchForm{display:flex;gap:8px;margin:12px 0}
+  #searchForm input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  #searchForm button{background:var(--accent);color:#1a1200;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+  .list{display:flex;flex-direction:column;gap:4px;max-height:280px;overflow:auto}
+  .item{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:8px}
+  .item:hover{background:var(--panel2)}
+  .item.cur{background:rgba(245,165,36,.12)}
+  .item img{width:32px;height:32px;border-radius:4px}
+  .item div{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item div span{color:var(--dim)}
+  .item button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:6px;width:28px;height:28px;cursor:pointer}
+  .item button:hover{color:var(--text);border-color:var(--accent)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Ear<span>shot</span><small>Ear training for audio engineers</small></div>
+  <div class="vol">Volume <input id="volume" type="range" min="0" max="1" step="0.01"></div>
+</header>
+
+<nav id="tabs">
+  <button data-mode="tone">Tone ID</button>
+  <button data-mode="boost">EQ Boost</button>
+  <button data-mode="cut">EQ Cut</button>
+  <button data-mode="gain">Gain Change</button>
+</nav>
+
+<main>
+  <section class="card">
+    <details class="setbox" id="setbox"><summary>Settings <span id="setSummary"></span></summary>
+    <div class="settings">
+      <label data-for="tone boost cut">Bands
+        <select data-key="bands"><option value="oct">Octave</option><option value="third">⅓ Octave</option></select></label>
+      <label data-for="tone boost cut">Choices
+        <select data-key="choices"><option value="4">4</option><option value="6">6</option><option value="all">All</option></select></label>
+      <label data-for="tone boost cut">From
+        <select data-key="lo" id="lo"></select></label>
+      <label data-for="tone boost cut">To
+        <select data-key="hi" id="hi"></select></label>
+      <label data-for="boost cut">Amount
+        <select data-key="amount"><option>15</option><option>12</option><option>9</option><option>6</option><option>3</option></select></label>
+      <label data-for="gain">Difficulty
+        <select data-key="gainLevel"><option value="easy">Easy (±3, ±6 dB)</option><option value="medium">Medium (±1–3 dB)</option><option value="hard">Hard (±0.5–1.5 dB)</option></select></label>
+      <label data-for="boost cut gain">Source
+        <select data-key="source"><option value="song">Popular songs</option><option value="pink">Pink noise</option><option value="white">White noise</option><option value="file">My audio file</option></select></label>
+      <label data-for="boost cut gain" data-src="song">Song
+        <select data-key="songOrder"><option value="random">New song each question</option><option value="keep">Keep same song</option></select></label>
+      <label data-for="boost cut gain" data-src="file" class="file" id="fileWrap"><input type="file" id="file" accept="audio/*"></label>
+    </div>
+    </details>
+
+    <div class="prompt" id="prompt"></div>
+    <div class="transport">
+      <button id="play">▶ Play</button>
+      <div class="ab" id="ab"><button data-ab="0" id="abA">Flat</button><button data-ab="1" id="abB">EQ</button></div>
+      <span class="hint" id="hint"></span>
+    </div>
+
+    <div class="songbar" data-for="boost cut gain" data-src="song">
+      <img id="npArt" alt="">
+      <div class="np"><b id="npTitle">No song loaded</b><span id="npArtist"></span></div>
+      <a id="npLink" target="_blank" rel="noopener">Preview via Apple Music</a>
+      <button id="nextSong" class="ghost">Next song ↻</button>
+    </div>
+
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="ruler" id="ruler"></div>
+    <div class="row">
+      <label class="auto"><input type="checkbox" id="auto"> Auto-advance on correct</label>
+      <button id="next">Next →</button>
+    </div>
+    <details class="songs" data-for="boost cut gain" data-src="song">
+      <summary>Playlist · <span id="plCount">0</span> songs · search to add more</summary>
+      <form id="searchForm"><input id="searchQ" placeholder="Search for a song or artist…" autocomplete="off"><button>Search</button></form>
+      <div id="results" class="list"></div>
+      <h4>Your playlist</h4>
+      <div id="playlist" class="list"></div>
+      <button id="starter" class="ghost">Restore starter pack</button>
+    </details>
+  </section>
+
+  <aside class="card">
+    <h3>This session</h3>
+    <div class="kpis">
+      <div class="kpi"><b id="sScore">0/0</b><span>Score</span></div>
+      <div class="kpi"><b id="sStreak">0</b><span>Streak</span></div>
+      <div class="kpi"><b id="aAcc">–</b><span>All-time accuracy</span></div>
+      <div class="kpi"><b id="aBest">0</b><span>Best streak</span></div>
+    </div>
+    <h3>Accuracy by answer</h3>
+    <div class="bars" id="bars"></div>
+    <button id="reset">Reset stats for this mode</button>
+  </aside>
+</main>
+
+<footer>
+  <span class="kbd-only">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>B</kbd> toggle A/B · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> answer · <kbd>Enter</kbd> next.</span>
+  After answering, click any choice to hear what it sounds like.<br>
+  Protect your hearing: start quiet and keep the level comfortable — high frequencies and boosts can get loud fast. Headphones or flat monitors recommended.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const OCT = [31.5,63,125,250,500,1000,2000,4000,8000,16000];
+const THIRD = [20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000];
+const GAINSETS = { easy:[-6,-3,3,6], medium:[-3,-2,-1,1,2,3], hard:[-1.5,-1,-0.5,0.5,1,1.5] };
+const fmtF = f => f >= 1000 ? +(f/1000).toFixed(2) + 'k' : String(f);
+const fmtFull = f => f >= 1000 ? +(f/1000).toFixed(2) + ' kHz' : f + ' Hz';
+const fmtDb = d => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB';
+const dbToGain = d => Math.pow(10, d/20);
+const isFreqMode = m => m !== 'gain';
+
+// ---------- persisted state ----------
+const settings = Object.assign(
+  { bands:'oct', choices:'4', lo:'63', hi:'16000', amount:'12', source:'song', songOrder:'random', gainLevel:'easy', volume:0.3, auto:false },
+  JSON.parse(localStorage.getItem('earshot.settings') || '{}'));
+if (!settings.v2){ settings.source = 'song'; settings.v2 = true; }
+const saveSettings = () => localStorage.setItem('earshot.settings', JSON.stringify(settings));
+const stats = JSON.parse(localStorage.getItem('earshot.stats') || '{}');
+const saveStats = () => localStorage.setItem('earshot.stats', JSON.stringify(stats));
+let mode = localStorage.getItem('earshot.mode') || 'tone';
+const session = {};
+
+// ---------- audio engine ----------
+const engine = {
+  ctx:null, src:null, playing:false, noiseBufs:{}, fileBuf:null,
+  init(){
+    if (this.ctx) return;
+    // iOS: play through the silent switch, like a music app
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+    const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.srcGain = ctx.createGain();
+    this.dry = ctx.createGain(); this.wet = ctx.createGain(); this.wet.gain.value = 0;
+    this.eq = ctx.createBiquadFilter(); this.eq.type = 'peaking'; this.eq.gain.value = 0;
+    this.trim = ctx.createGain();
+    this.master = ctx.createGain(); this.master.gain.value = 0;
+    this.vol = ctx.createGain(); this.vol.gain.value = settings.volume;
+    this.srcGain.connect(this.dry); this.srcGain.connect(this.eq); this.eq.connect(this.wet);
+    this.dry.connect(this.trim); this.wet.connect(this.trim);
+    this.trim.connect(this.master); this.master.connect(this.vol); this.vol.connect(ctx.destination);
+  },
+  noise(type){
+    if (this.noiseBufs[type]) return this.noiseBufs[type];
+    const sr = this.ctx.sampleRate, n = sr * 8;
+    const buf = this.ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0, peak = 0;
+    for (let i = 0; i < n; i++){
+      const w = Math.random()*2 - 1;
+      if (type === 'white') d[i] = w;
+      else { // Paul Kellet's pink noise filter
+        b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852;
+        b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898;
+        d[i]=b0+b1+b2+b3+b4+b5+b6+w*.5362; b6=w*.115926;
+      }
+      peak = Math.max(peak, Math.abs(d[i]));
+    }
+    const k = (type === 'white' ? 0.3 : 0.5) / peak;
+    for (let i = 0; i < n; i++) d[i] *= k;
+    // short crossfade at loop point to avoid a click
+    const xf = 512; for (let i = 0; i < xf; i++){ const t=i/xf; d[i] = d[i]*t + d[n-xf+i]*(1-t); }
+    return this.noiseBufs[type] = buf;
+  },
+  start(kind, param){
+    this.init(); this.ctx.resume();
+    const ctx = this.ctx, t = ctx.currentTime, g = this.master.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    let at = t;
+    if (this.src){ g.linearRampToValueAtTime(0, t+0.02); try{ this.src.stop(t+0.025); }catch(e){} at = t+0.03; }
+    let src;
+    if (kind === 'sine'){
+      src = ctx.createOscillator(); src.frequency.value = param; this.srcGain.gain.value = 0.25;
+      src.start(at);
+    } else {
+      src = ctx.createBufferSource(); src.loop = true;
+      const music = kind === 'file' || kind === 'song';
+      src.buffer = kind === 'file' ? this.fileBuf : kind === 'song' ? this.songBuf : this.noise(kind);
+      this.srcGain.gain.value = music ? 0.5 : 1;
+      src.start(at, music ? Math.random()*src.buffer.duration*0.6 : 0);
+    }
+    src.connect(this.srcGain);
+    this.src = src; this.kind = kind; this.playing = true;
+    g.setValueAtTime(0, at); g.linearRampToValueAtTime(1, at+0.04);
+  },
+  stop(){
+    if (!this.src) return;
+    const t = this.ctx.currentTime, g = this.master.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t+0.04);
+    try{ this.src.stop(t+0.05); }catch(e){}
+    this.src = null; this.playing = false;
+  },
+  setTone(f){ if (this.kind === 'sine' && this.src) this.src.frequency.setTargetAtTime(f, this.ctx.currentTime, 0.01); },
+  setEq(freq, gainDb, q){
+    const t = this.ctx.currentTime;
+    this.eq.frequency.setValueAtTime(freq, t); this.eq.Q.setValueAtTime(q, t); this.eq.gain.setValueAtTime(gainDb, t);
+  },
+  setProcessed(on, trimDb){
+    const t = this.ctx.currentTime, tc = 0.008;
+    this.wet.gain.setTargetAtTime(on ? 1 : 0, t, tc);
+    this.dry.gain.setTargetAtTime(on ? 0 : 1, t, tc);
+    this.trim.gain.setTargetAtTime(on ? dbToGain(trimDb) : 1, t, tc);
+  },
+  setVolume(v){ if (this.ctx) this.vol.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
+};
+
+// ---------- question logic ----------
+let q = null;          // { answer, choices, answered, guess, preview }
+let processed = true;  // B side (EQ'd / changed) selected
+
+function freqPool(){
+  const list = settings.bands === 'third' ? THIRD : OCT;
+  const lo = +settings.lo, hi = +settings.hi;
+  const pool = list.filter(f => f >= Math.min(lo,hi) && f <= Math.max(lo,hi));
+  return pool.length >= 2 ? pool : list;
+}
+function window_(pool, idx, n){
+  if (n >= pool.length) return pool.slice();
+  const minS = Math.max(0, idx - n + 1), maxS = Math.min(idx, pool.length - n);
+  const s = minS + Math.floor(Math.random() * (maxS - minS + 1));
+  return pool.slice(s, s + n);
+}
+function newQuestion(){
+  let pool, n;
+  if (mode === 'gain'){ pool = GAINSETS[settings.gainLevel]; n = pool.length; }
+  else { pool = freqPool(); n = settings.choices === 'all' ? pool.length : +settings.choices; }
+  let idx = Math.floor(Math.random() * pool.length);
+  if (q && pool[idx] === q.answer && pool.length > 1) idx = (idx + 1 + Math.floor(Math.random()*(pool.length-1))) % pool.length;
+  q = { answer: pool[idx], choices: window_(pool, idx, n), answered:false, guess:null, preview:null };
+  processed = true;
+  render();
+  const wantNewSong = usingSongs() && (settings.songOrder === 'random' || !engine.songBuf);
+  if (wantNewSong){
+    const was = engine.playing;
+    pickSong().then(() => { if (was && engine.playing) applyAudio(true); });
+  } else if (engine.playing) applyAudio(true);
+}
+
+function sourceKind(){
+  if (mode === 'tone') return 'sine';
+  if (settings.source === 'file' && engine.fileBuf) return 'file';
+  if (settings.source === 'song' && engine.songBuf) return 'song';
+  return settings.source === 'white' ? 'white' : 'pink';
+}
+function applyAudio(restart){
+  const kind = sourceKind();
+  const val = q.preview ?? q.answer;
+  if (restart || !engine.playing || engine.kind !== kind) engine.start(kind, val);
+  if (mode === 'tone'){ engine.setTone(val); engine.setEq(1000, 0, 1); engine.setProcessed(false, 0); }
+  else if (mode === 'gain'){ engine.setEq(1000, 0, 1); engine.setProcessed(processed, val); }
+  else {
+    const amt = +settings.amount * (mode === 'cut' ? -1 : 1);
+    engine.setEq(val, amt, settings.bands === 'third' ? 4.32 : 1.41);
+    engine.setProcessed(processed, 0);
+  }
+  updateTransport();
+}
+
+function answer(i){
+  const v = q.choices[i];
+  if (v === undefined) return;
+  if (q.answered){ // learning mode: preview this option
+    q.preview = v; processed = true;
+    applyAudio(false); render(); return;
+  }
+  q.answered = true; q.guess = v;
+  const ok = v === q.answer;
+  record(ok);
+  render();
+  if (ok && settings.auto) setTimeout(() => { if (q.answered && q.guess === v) newQuestion(); }, 900);
+}
+
+// ---------- stats ----------
+function modeStats(){ return stats[mode] ||= { total:0, correct:0, best:0, items:{} }; }
+function sess(){ return session[mode] ||= { total:0, correct:0, streak:0 }; }
+function record(ok){
+  const m = modeStats(), s = sess(), key = String(q.answer);
+  const it = m.items[key] ||= { t:0, c:0 };
+  m.total++; it.t++; s.total++;
+  if (ok){ m.correct++; it.c++; s.correct++; s.streak++; m.best = Math.max(m.best, s.streak); }
+  else s.streak = 0;
+  saveStats();
+}
+
+// ---------- rendering ----------
+const label = v => mode === 'gain' ? fmtDb(v) : fmtFull(v);
+const fullLabel = v => mode === 'gain' ? fmtDb(v) : fmtFull(v);
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  document.querySelectorAll('[data-for]').forEach(el => {
+    el.hidden = !el.dataset.for.split(' ').includes(mode) || (el.dataset.src && el.dataset.src !== settings.source);
+  });
+  const prompts = {
+    tone: 'What frequency is this tone?',
+    boost: `Which frequency is boosted by ${settings.amount} dB?`,
+    cut: `Which frequency is cut by ${settings.amount} dB?`,
+    gain: 'How much louder or quieter is B than A?'
+  };
+  $('#prompt').textContent = prompts[mode];
+  const src = { song:'Songs', pink:'Pink noise', white:'White noise', file:'My file' }[settings.source];
+  $('#setSummary').textContent = '· ' + (mode === 'gain' ? [settings.gainLevel[0].toUpperCase() + settings.gainLevel.slice(1), src]
+    : [settings.bands === 'third' ? '⅓ oct' : 'Octave', settings.choices === 'all' ? 'all choices' : settings.choices + ' choices',
+       ...(mode === 'tone' ? [] : [settings.amount + ' dB', src])]).join(' · ');
+  $('#ab').hidden = mode === 'tone';
+  $('#abA').textContent = mode === 'gain' ? 'A · Reference' : 'Flat';
+  $('#abB').textContent = mode === 'gain' ? 'B · Changed' : (mode === 'cut' ? 'EQ (cut)' : 'EQ (boost)');
+
+  const box = $('#choices'); box.innerHTML = '';
+  box.classList.toggle('few', q.choices.length <= 6);
+  q.choices.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    if (q.answered){
+      if (v === q.answer) b.classList.add('correct');
+      else if (v === q.guess) b.classList.add('wrong');
+      if (v === q.preview) b.classList.add('preview');
+    }
+    b.innerHTML = (i < 10 ? `<span class="k">${(i+1)%10}</span>` : '') + label(v);
+    b.onclick = () => answer(i);
+    box.appendChild(b);
+  });
+
+  const fb = $('#feedback');
+  if (!q.answered){ fb.textContent = ''; fb.className = 'feedback'; }
+  else if (q.guess === q.answer){ fb.textContent = `✓ Correct — ${fullLabel(q.answer)}`; fb.className = 'feedback good'; }
+  else { fb.textContent = `✗ It was ${fullLabel(q.answer)} (you picked ${fullLabel(q.guess)})`; fb.className = 'feedback bad'; }
+  if (q.answered) fb.textContent += q.preview != null ? `  ·  previewing ${fullLabel(q.preview)}` : '  ·  click any choice to hear it';
+
+  renderRuler(); updateTransport(); renderStats();
+}
+
+function renderRuler(){
+  const r = $('#ruler');
+  r.classList.toggle('show', isFreqMode(mode) && q.answered);
+  if (!r.classList.contains('show')) return;
+  const x = f => (Math.log10(f/20) / Math.log10(20000/20) * 100) + '%';
+  let h = '';
+  [31.5,63,125,250,500,1000,2000,4000,8000,16000].forEach(f => {
+    h += `<div class="tick" style="left:${x(f)}"></div><div class="tl" style="left:${x(f)}">${fmtF(f)}</div>`;
+  });
+  if (q.guess !== q.answer) h += `<div class="mark g" style="left:${x(q.guess)}" title="Your pick"></div>`;
+  h += `<div class="mark a" style="left:${x(q.answer)}" title="Answer"></div>`;
+  r.innerHTML = h;
+}
+
+function updateTransport(){
+  const p = $('#play');
+  p.textContent = engine.playing ? '■ Stop' : '▶ Play';
+  p.classList.toggle('playing', engine.playing);
+  $('#abA').classList.toggle('on', !processed);
+  $('#abB').classList.toggle('on', processed);
+  let hint = '';
+  if (mode !== 'tone' && settings.source === 'file' && !engine.fileBuf) hint = 'Choose an audio file (using pink noise until then)';
+  if (usingSongs() && songLoading) hint = song ? 'Loading song…' : 'Loading starter playlist…';
+  else if (usingSongs() && !playlist.length) hint = 'Playlist is empty — search below to add songs';
+  $('#hint').textContent = hint;
+}
+
+function renderStats(){
+  const m = modeStats(), s = sess();
+  $('#sScore').textContent = `${s.correct}/${s.total}`;
+  $('#sStreak').textContent = s.streak;
+  $('#aAcc').textContent = m.total ? Math.round(m.correct / m.total * 100) + '%' : '–';
+  $('#aBest').textContent = m.best;
+  const keys = Object.keys(m.items).map(Number).sort((a,b) => a-b);
+  const bars = $('#bars');
+  if (!keys.length){ bars.innerHTML = '<div class="empty">Answer a few questions to see your weak spots.</div>'; return; }
+  bars.innerHTML = keys.map(k => {
+    const it = m.items[k], pct = it.c / it.t;
+    const col = pct >= .8 ? 'var(--good)' : pct >= .5 ? 'var(--accent)' : 'var(--bad)';
+    return `<div class="bar"><span>${label(k)}</span><div class="track"><div class="fill" style="width:${Math.max(4,pct*100)}%;background:${col}"></div></div><em>${it.c}/${it.t}</em></div>`;
+  }).join('');
+}
+
+// ---------- wiring ----------
+function initControls(){
+  const opts = THIRD.map(f => `<option value="${f}">${fmtFull(f)}</option>`).join('');
+  $('#lo').innerHTML = opts; $('#hi').innerHTML = opts;
+  document.querySelectorAll('.settings select').forEach(sel => {
+    sel.value = settings[sel.dataset.key];
+    sel.onchange = () => { settings[sel.dataset.key] = sel.value; saveSettings(); newQuestion(); };
+  });
+  $('#volume').value = settings.volume;
+  $('#volume').oninput = e => { settings.volume = +e.target.value; engine.setVolume(settings.volume); saveSettings(); };
+  $('#auto').checked = settings.auto;
+  $('#auto').onchange = e => { settings.auto = e.target.checked; saveSettings(); };
+
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+    mode = b.dataset.mode; localStorage.setItem('earshot.mode', mode);
+    const was = engine.playing; q = null; newQuestion();
+    if (was) applyAudio(true);
+  });
+  $('#play').onclick = togglePlay;
+  $('#abA').onclick = () => setAB(false);
+  $('#abB').onclick = () => setAB(true);
+  $('#next').onclick = newQuestion;
+  $('#reset').onclick = () => {
+    if (!confirm('Reset all-time stats for this mode?')) return;
+    delete stats[mode]; delete session[mode]; saveStats(); renderStats();
+  };
+  $('#file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    engine.init();
+    try {
+      engine.fileBuf = await engine.ctx.decodeAudioData(await f.arrayBuffer());
+      if (engine.playing) applyAudio(true);
+    } catch(err){ alert('Could not decode that file. Try WAV, MP3, AAC or FLAC.'); }
+    updateTransport();
+  };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
+    if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
+    else if (e.key === 'b' || e.key === 'B'){ if (mode !== 'tone') setAB(!processed); }
+    else if (e.key === 'Enter'){ e.preventDefault(); newQuestion(); }
+    else if (/^[0-9]$/.test(e.key)){ answer(e.key === '0' ? 9 : +e.key - 1); }
+  });
+}
+async function togglePlay(){
+  if (engine.playing){ engine.stop(); updateTransport(); return; }
+  engine.init(); engine.ctx.resume();
+  if (usingSongs() && !engine.songBuf) await pickSong();
+  applyAudio(true);
+}
+
+// ---------- popular songs (30 s previews from Apple's public iTunes Search API) ----------
+// iTunes track IDs, loaded in one batched lookup
+const STARTER = [
+  // pop
+  269573364 /* Billie Jean */, 943946671 /* Uptown Funk */, 1499378607 /* Blinding Lights */, 1193701392 /* Shape of You */,
+  1538003843 /* Levitating */, 1450695739 /* bad guy */, 1544491233 /* Rolling in the Deep */, 1476095084 /* Bad Romance */,
+  1440933651 /* Shake It Off */, 1615585008 /* As It Was */, 1560735480 /* drivers license */, 1674691586 /* Flowers */,
+  1752214923 /* Espresso */, 1594982922 /* Royals */, 863835363 /* Happy */, 201274644 /* Crazy in Love */,
+  1441154437 /* Umbrella */, 251948354 /* Toxic */, 1161504024 /* 24K Magic */,
+  // rock & metal
+  635770202 /* Hotel California */, 1440783625 /* Smells Like Teen Spirit */, 1533513537 /* Seven Nation Army */,
+  574050602 /* Back in Black */, 1377813701 /* Sweet Child O' Mine */, 6781024437 /* Bohemian Rhapsody */,
+  6781076397 /* Another One Bites the Dust */, 1440891171 /* Mr. Brightside */, 169003415 /* Don't Stop Believin' */,
+  1441164430 /* Come Together */, 1517447333 /* Wonderwall */, 362133505 /* Everlong */, 945575413 /* Californication */,
+  202272624 /* Dreams */, 185717604 /* Africa */, 380907765 /* Take On Me */, 1572051818 /* Enter Sandman */,
+  273714640 /* Chop Suey! */,
+  // funk, soul & R&B
+  1440808985 /* Superstition */, 1456623340 /* September */, 617154366 /* Get Lucky */, 1774799818 /* Hey Ya! */,
+  976362823 /* Let's Stay Together */, 1538081594 /* What's Going On */,
+  // hip-hop
+  1440903439 /* Lose Yourself */, 1440882165 /* HUMBLE. */, 1421658123 /* SICKO MODE */, 1440907550 /* In Da Club */,
+  1440841730 /* Hotline Bling */, 217613305 /* Juicy */, 1440763833 /* Gold Digger */,
+  // electronic
+  697195462 /* One More Time */, 693226464 /* Titanium */, 1440787349 /* Levels */, 1440872929 /* Wake Me Up */,
+  409001935 /* Scary Monsters and Nice Sprites */, 1674217008 /* Midnight City */,
+  // jazz, acoustic, country, latin, reggae
+  193085790 /* Take Five */, 268443097 /* So What */, 1440858129 /* Fly Me to the Moon */, 1046187586 /* Hallelujah */,
+  79565507 /* Fast Car */, 1062400330 /* Jolene */, 1440827492 /* Tennessee Whiskey */, 1447401620 /* Despacito */,
+  1817217063 /* Hips Don't Lie */, 1740845888 /* Could You Be Loved */
+];
+let playlist = JSON.parse(localStorage.getItem('earshot.playlist') || 'null');
+let song = null, songLoading = false;
+const songCache = new Map();
+const usingSongs = () => mode !== 'tone' && settings.source === 'song';
+const savePlaylist = () => localStorage.setItem('earshot.playlist', JSON.stringify(playlist));
+// same song = same title (ignoring "(Remix)", "(feat. …)" etc.) by the same lead artist
+const songKey = it => it.t.toLowerCase().replace(/\s*[\(\[].*$/, '').replace(/[^a-z0-9]/g, '') + '|' +
+  it.a.toLowerCase().split(/,|&| feat/)[0].replace(/[^a-z0-9]/g, '');
+function dedupePlaylist(){
+  if (!playlist) return 0;
+  const best = new Map();   // key -> item; the starter pack's original version wins
+  for (const it of playlist){
+    const k = songKey(it), cur = best.get(k);
+    if (!cur || (!STARTER.includes(cur.id) && STARTER.includes(it.id))) best.set(k, it);
+  }
+  const before = playlist.length;
+  playlist = playlist.filter(it => best.get(songKey(it)) === it);
+  if (playlist.length !== before) savePlaylist();
+  return before - playlist.length;
+}
+const toItem = r => ({ id:r.trackId, t:r.trackName, a:r.artistName, art:r.artworkUrl100 || r.artworkUrl60, url:r.previewUrl, link:r.trackViewUrl });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function itunesSearch(term, limit){
+  const r = await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=${limit}&term=${encodeURIComponent(term)}`);
+  if (!r.ok) throw new Error('search failed');
+  return (await r.json()).results.filter(x => x.previewUrl).map(toItem);
+}
+let starterP = null;
+function loadStarter(){
+  if (!starterP){
+    songLoading = true; updateTransport();
+    starterP = loadStarter_().finally(() => { starterP = null; songLoading = false; updateTransport(); });
+  }
+  return starterP;
+}
+async function loadStarter_(){
+  // one batched lookup by track ID (stays well under the iTunes rate limit)
+  const r = await fetch('https://itunes.apple.com/lookup?id=' + STARTER.join(','));
+  if (!r.ok) throw new Error('lookup failed');
+  const found = (await r.json()).results.filter(x => x.previewUrl).map(toItem);
+  if (!found.length) throw new Error('no results');
+  playlist = playlist || [];
+  for (const it of found) if (it && !playlist.some(p => p.id === it.id)) playlist.push(it);
+  dedupePlaylist();
+  savePlaylist(); renderPlaylist();
+}
+async function decodeSong(it){
+  if (songCache.has(it.id)) return songCache.get(it.id);
+  engine.init();
+  const p = fetch(it.url).then(r => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); })
+                         .then(b => engine.ctx.decodeAudioData(b));
+  songCache.set(it.id, p);
+  p.catch(() => songCache.delete(it.id));
+  return p;
+}
+async function pickSong(item){
+  if (!playlist || !playlist.length){
+    try { await loadStarter(); }
+    catch(e){ updateTransport(); $('#hint').textContent = 'Could not load the song list — check your connection and press Play again.'; return; }
+  }
+  if (!playlist.length){ updateTransport(); return; }
+  let tries = 0;
+  while (tries++ < 4){
+    let it = item;
+    if (!it){
+      const others = playlist.filter(p => !song || p.id !== song.id);
+      it = (others.length ? others : playlist)[Math.floor(Math.random() * (others.length || playlist.length))];
+    }
+    song = it; songLoading = true; renderSong(); updateTransport();
+    try {
+      engine.songBuf = await decodeSong(it);
+      songLoading = false; renderSong(); updateTransport();
+      const nxt = playlist[Math.floor(Math.random() * playlist.length)];
+      if (nxt) decodeSong(nxt).catch(() => {});   // prefetch
+      return;
+    } catch(e){ item = null; }
+  }
+  songLoading = false; updateTransport();
+  $('#hint').textContent = 'Could not load song previews — check your connection.';
+}
+function renderSong(){
+  $('#npTitle').textContent = song ? song.t : 'No song loaded';
+  $('#npArtist').textContent = song ? song.a + (songLoading ? ' · loading…' : '') : '';
+  if (song && song.art) $('#npArt').src = song.art; else $('#npArt').removeAttribute('src');
+  $('#npLink').hidden = !song || !song.link;
+  if (song) $('#npLink').href = song.link;
+  renderPlaylist();
+}
+function renderPlaylist(){
+  const pl = playlist || [];
+  $('#plCount').textContent = pl.length;
+  $('#playlist').innerHTML = pl.map((it, i) => `<div class="item${song && song.id === it.id ? ' cur' : ''}">
+      <img src="${esc(it.art)}" alt=""><div>${esc(it.t)} <span>— ${esc(it.a)}</span></div>
+      <button data-play="${i}" title="Use this song">▶</button><button data-del="${i}" title="Remove">✕</button></div>`).join('')
+    || '<div class="empty">No songs yet.</div>';
+}
+function initSongs(){
+  $('#nextSong').onclick = async () => { await pickSong(); if (engine.playing) applyAudio(true); };
+  $('#starter').onclick = () => loadStarter().catch(() => alert('Could not load the starter pack — try again in a minute.'));
+  $('#playlist').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.del){ const [it] = playlist.splice(+b.dataset.del, 1); savePlaylist(); renderPlaylist(); if (song && it.id === song.id) { song = null; engine.songBuf = null; renderSong(); } }
+    else { await pickSong(playlist[+b.dataset.play]); if (engine.playing) applyAudio(true); }
+  };
+  let results = [];
+  $('#searchForm').onsubmit = async e => {
+    e.preventDefault();
+    const term = $('#searchQ').value.trim(); if (!term) return;
+    $('#results').innerHTML = '<div class="empty">Searching…</div>';
+    try { results = await itunesSearch(term, 15); }
+    catch(err){ $('#results').innerHTML = '<div class="empty">Search failed — check your connection.</div>'; return; }
+    $('#results').innerHTML = results.map((it, i) => `<div class="item"><img src="${esc(it.art)}" alt="">
+        <div>${esc(it.t)} <span>— ${esc(it.a)}</span></div><button data-add="${i}" title="Add to playlist">+</button></div>`).join('')
+      || '<div class="empty">No results.</div>';
+  };
+  $('#results').onclick = e => {
+    const b = e.target.closest('button[data-add]'); if (!b) return;
+    const it = results[+b.dataset.add];
+    playlist = playlist || [];
+    if (!playlist.some(p => p.id === it.id || songKey(p) === songKey(it))){ playlist.push(it); savePlaylist(); renderPlaylist(); }
+    b.textContent = '✓'; b.disabled = true;
+  };
+  dedupePlaylist();
+  renderPlaylist();
+  // one-time merge of the expanded starter pack into playlists saved before it existed
+  if (playlist && playlist.length && !localStorage.getItem('earshot.starterV2'))
+    loadStarter().then(() => localStorage.setItem('earshot.starterV2', '1')).catch(() => {});
+  else localStorage.setItem('earshot.starterV2', '1');
+}
+function setAB(on){
+  processed = on;
+  if (engine.playing) applyAudio(false); else updateTransport();
+}
+
+$('#setbox').open = !matchMedia('(max-width:600px)').matches;
+initControls();
+initSongs();
+newQuestion();
+</script>
+</body>
+</html>
