@@ -64,6 +64,7 @@
   .ruler .mark.a{background:var(--good)} .ruler .mark.g{background:var(--bad)}
   .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
   #next{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:600}
+  #next kbd{margin-left:6px;background:transparent;border-color:var(--accent);color:inherit;font-weight:400}
   .auto{font-size:13px;color:var(--dim);display:flex;gap:6px;align-items:center}
   .auto input{accent-color:var(--accent)}
   aside h3{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
@@ -206,7 +207,7 @@
     <div class="ruler" id="ruler"></div>
     <div class="row">
       <label class="auto"><input type="checkbox" id="auto"> Auto-advance on correct</label>
-      <button id="next">Next →</button>
+      <button id="next">Next → <kbd class="kbd-only">N</kbd></button>
     </div>
     <details class="songs" data-for="boost cut gain" data-src="song">
       <summary>Playlist · <span id="plCount">0</span> songs · search to add more</summary>
@@ -233,7 +234,7 @@
 </main>
 
 <footer>
-  <span class="kbd-only">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>A</kbd> flat / <kbd>B</kbd> EQ'd (<kbd>←</kbd><kbd>→</kbd> or <kbd>T</kbd> toggle) · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> answer · <kbd>Enter</kbd> next.</span>
+  <span class="kbd-only">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>&lt;</kbd> flat / <kbd>&gt;</kbd> EQ'd (<kbd>T</kbd> toggles) · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> answer · <kbd>N</kbd> next.</span>
   After answering, click any choice to hear what it sounds like.<br>
   Piano: Steinway &amp; Sons Model B samples from the <a href="https://theremin.music.uiowa.edu/MISpiano.html" target="_blank" rel="noopener" style="color:inherit">University of Iowa Electronic Music Studios</a>.<br>
   Protect your hearing: start quiet and keep the level comfortable — high frequencies and boosts can get loud fast. Headphones or flat monitors recommended.
@@ -546,8 +547,8 @@ function render(){
     : [settings.bands === 'third' ? '⅓ oct' : 'Octave', settings.choices === 'all' ? 'all choices' : settings.choices + ' choices',
        ...(mode === 'tone' ? [] : [settings.amount + ' dB', src])]).join(' · ');
   $('#ab').hidden = !hasSource(mode);
-  $('#abA').innerHTML = (mode === 'gain' ? 'Reference' : 'Flat') + ' <kbd class="kbd-only">A</kbd>';
-  $('#abB').innerHTML = (mode === 'gain' ? 'Changed' : mode === 'cut' ? 'EQ (cut)' : 'EQ (boost)') + ' <kbd class="kbd-only">B</kbd>';
+  $('#abA').innerHTML = (mode === 'gain' ? 'Reference' : 'Flat') + ' <kbd class="kbd-only">&lt;</kbd>';
+  $('#abB').innerHTML = (mode === 'gain' ? 'Changed' : mode === 'cut' ? 'EQ (cut)' : 'EQ (boost)') + ' <kbd class="kbd-only">&gt;</kbd>';
 
   const box = $('#choices'); box.innerHTML = '';
   box.classList.toggle('few', q.choices.length <= 6);
@@ -670,10 +671,10 @@ function initControls(){
     const k = e.key.toLowerCase();
     let handled = true;
     if (e.code === 'Space') togglePlay();
-    else if (k === 'a' && hasSource(mode)) setAB(false);                       // A = Flat / reference
-    else if (k === 'b' && hasSource(mode)) setAB(true);                        // B = EQ'd / changed
-    else if ((k === 't' || k === 'arrowleft' || k === 'arrowright') && hasSource(mode)) setAB(!processed);
-    else if (k === 'enter') newQuestion();
+    else if ((k === '<' || k === ',' || k === 'arrowleft') && hasSource(mode)) setAB(false);   // < = Flat / reference
+    else if ((k === '>' || k === '.' || k === 'arrowright') && hasSource(mode)) setAB(true);   // > = EQ'd / changed
+    else if (k === 't' && hasSource(mode)) setAB(!processed);                                  // T = toggle
+    else if (k === 'n' || k === 'enter') newQuestion();
     else if (/^[0-9]$/.test(k)) answer(k === '0' ? 9 : +k - 1);
     else handled = false;
     if (handled){ e.preventDefault(); if (e.target.blur && e.target !== document.body) e.target.blur(); }
