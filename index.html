@@ -45,6 +45,7 @@
   .ab{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .ab button{background:var(--panel2);border:0;padding:12px 18px;cursor:pointer;color:var(--dim)}
   .ab button.on{background:var(--info);color:#06142b;font-weight:600}
+  .ab kbd{margin-left:6px;background:rgba(0,0,0,.18);border-color:transparent;color:inherit;font-weight:400}
   .hint{color:var(--dim);font-size:13px}
   .choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
   .choice{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 8px;cursor:pointer;font-weight:600;font-size:16px}
@@ -232,8 +233,9 @@
 </main>
 
 <footer>
-  <span class="kbd-only">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>B</kbd> toggle A/B · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> answer · <kbd>Enter</kbd> next.</span>
+  <span class="kbd-only">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>A</kbd> flat / <kbd>B</kbd> EQ'd (<kbd>←</kbd><kbd>→</kbd> or <kbd>T</kbd> toggle) · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> answer · <kbd>Enter</kbd> next.</span>
   After answering, click any choice to hear what it sounds like.<br>
+  Piano: Steinway &amp; Sons Model B samples from the <a href="https://theremin.music.uiowa.edu/MISpiano.html" target="_blank" rel="noopener" style="color:inherit">University of Iowa Electronic Music Studios</a>.<br>
   Protect your hearing: start quiet and keep the level comfortable — high frequencies and boosts can get loud fast. Headphones or flat monitors recommended.
 </footer>
 
@@ -372,7 +374,33 @@ const engine = {
     for (const e of events){ this.pianoNote(e.m, t0 + e.t, e.d, e.v ?? 0.22); end = Math.max(end, t0 + e.t + e.d); }
     return (end - now) * 1000;
   },
+  // Steinway & Sons Model B, recorded by the University of Iowa Electronic Music Studios (mf, one sample every 3 semitones)
+  piano: null, pianoP: null,
+  loadPiano(){
+    if (this.pianoP) return this.pianoP;
+    this.init();
+    const notes = []; for (let m = 36; m <= 84; m += 3) notes.push(m);
+    this.pianoP = Promise.all(notes.map(m => fetch(`samples/piano/${m}.m4a`)
+        .then(r => { if (!r.ok) throw new Error(m); return r.arrayBuffer(); })
+        .then(b => this.ctx.decodeAudioData(b)).then(buf => [m, buf])))
+      .then(list => { this.piano = new Map(list); })
+      .catch(e => { this.pianoP = null; throw e; });
+    return this.pianoP;
+  },
+  sampleNote(m, t, d, v){
+    const ctx = this.ctx;
+    const s = Math.min(84, Math.max(36, 36 + Math.round((m - 36) / 3) * 3));   // nearest sample, shifted at most ±1.5 semitones
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = this.piano.get(s);
+    src.playbackRate.value = Math.pow(2, (m - s) / 12);
+    g.gain.setValueAtTime(v * 2.6, t);
+    g.gain.setTargetAtTime(0, t + d, 0.12);          // damper comes down when the key is released
+    src.connect(g); g.connect(this.notes);
+    src.start(t); src.stop(t + d + 1);
+    this.voices.push(src);
+  },
   pianoNote(m, t, d, v){
+    if (this.piano) return this.sampleNote(m, t, d, v);
     const ctx = this.ctx, f = 440 * Math.pow(2, (m - 69) / 12);
     const amps = [1, .55, .3, .18, .1, .06], B = 0.0004;
     const out = ctx.createGain(); out.gain.value = v; out.connect(this.notes);
@@ -423,6 +451,7 @@ function newQuestion(){
   q = { answer: pool[idx], choices: window_(pool, idx, n), answered:false, guess:null, preview:null };
   processed = true;
   if (isMusic(mode)){
+    engine.loadPiano().catch(() => {});
     q.dir = settings.ivDir === 'both' ? (Math.random() < .5 ? 'up' : 'down') : settings.ivDir;
     q.root = settings.ivRoot === 'fixed' ? 60 : 48 + Math.floor(Math.random() * 20);       // C3–G4
     q.tonic = settings.degKey === 'fixed' ? 60 : 55 + Math.floor(Math.random() * 12);      // G3–F♯4
@@ -517,8 +546,8 @@ function render(){
     : [settings.bands === 'third' ? '⅓ oct' : 'Octave', settings.choices === 'all' ? 'all choices' : settings.choices + ' choices',
        ...(mode === 'tone' ? [] : [settings.amount + ' dB', src])]).join(' · ');
   $('#ab').hidden = !hasSource(mode);
-  $('#abA').textContent = mode === 'gain' ? 'A · Reference' : 'Flat';
-  $('#abB').textContent = mode === 'gain' ? 'B · Changed' : (mode === 'cut' ? 'EQ (cut)' : 'EQ (boost)');
+  $('#abA').innerHTML = (mode === 'gain' ? 'Reference' : 'Flat') + ' <kbd class="kbd-only">A</kbd>';
+  $('#abB').innerHTML = (mode === 'gain' ? 'Changed' : mode === 'cut' ? 'EQ (cut)' : 'EQ (boost)') + ' <kbd class="kbd-only">B</kbd>';
 
   const box = $('#choices'); box.innerHTML = '';
   box.classList.toggle('few', q.choices.length <= 6);
@@ -577,7 +606,7 @@ function updateTransport(){
   let hint = '';
   if (hasSource(mode) && settings.source === 'file' && !engine.fileBuf) hint = 'Choose an audio file (using pink noise until then)';
   if (usingSongs() && songLoading) hint = song ? 'Loading song…' : 'Loading starter playlist…';
-  else if (usingSongs() && !playlist.length) hint = 'Playlist is empty — search below to add songs';
+  else if (usingSongs() && playlist && !playlist.length) hint = 'Playlist is empty — search below to add songs';
   $('#hint').textContent = hint;
 }
 
@@ -603,7 +632,7 @@ function initControls(){
   $('#lo').innerHTML = opts; $('#hi').innerHTML = opts;
   document.querySelectorAll('.settings select').forEach(sel => {
     sel.value = settings[sel.dataset.key];
-    sel.onchange = () => { settings[sel.dataset.key] = sel.value; saveSettings(); newQuestion(); };
+    sel.onchange = () => { settings[sel.dataset.key] = sel.value; saveSettings(); sel.blur(); newQuestion(); };
   });
   $('#volume').value = settings.volume;
   $('#volume').oninput = e => { settings.volume = +e.target.value; engine.setVolume(settings.volume); saveSettings(); };
@@ -636,11 +665,18 @@ function initControls(){
   };
 
   document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
-    if (e.code === 'Space'){ e.preventDefault(); togglePlay(); }
-    else if (e.key === 'b' || e.key === 'B'){ if (hasSource(mode)) setAB(!processed); }
-    else if (e.key === 'Enter'){ e.preventDefault(); newQuestion(); }
-    else if (/^[0-9]$/.test(e.key)){ answer(e.key === '0' ? 9 : +e.key - 1); }
+    // only skip while typing in a text box; a focused dropdown or slider must not swallow shortcuts
+    if (e.target.matches?.('input:not([type]), input[type=text], input[type=search], textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    let handled = true;
+    if (e.code === 'Space') togglePlay();
+    else if (k === 'a' && hasSource(mode)) setAB(false);                       // A = Flat / reference
+    else if (k === 'b' && hasSource(mode)) setAB(true);                        // B = EQ'd / changed
+    else if ((k === 't' || k === 'arrowleft' || k === 'arrowright') && hasSource(mode)) setAB(!processed);
+    else if (k === 'enter') newQuestion();
+    else if (/^[0-9]$/.test(k)) answer(k === '0' ? 9 : +k - 1);
+    else handled = false;
+    if (handled){ e.preventDefault(); if (e.target.blur && e.target !== document.body) e.target.blur(); }
   });
 }
 function playQuestion(){ return playMusic(q.answer, true); }   // degrees: cadence, then the note
@@ -672,7 +708,11 @@ function playMusic(v, withCadence, resolveOnly){
       path.forEach((s, i) => ev.push({ m:T + s, t:t + i * nd * 0.6, d:i === path.length - 1 ? nd*1.6 : nd*0.6, v:.24 }));
     }
   }
-  return engine.playNotes(ev);   // ms until it finishes
+  if (engine.piano) return engine.playNotes(ev);   // ms until it finishes
+  // first use: fetch the Steinway samples, then play (falls back to the synth voice if they can't load)
+  $('#hint').textContent = 'Loading Steinway samples…';
+  engine.loadPiano().catch(() => {}).finally(() => { $('#hint').textContent = ''; engine.playNotes(ev); });
+  return 1500 + Math.max(...ev.map(e => (e.t + e.d) * 1000));
 }
 async function togglePlay(){
   if (isMusic(mode)){

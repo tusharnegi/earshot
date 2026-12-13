@@ -8,6 +8,8 @@ Ear training for audio engineers, in the browser. Identify frequencies, EQ boost
 - **Intervals:** name the interval between two notes (ascending, descending or harmonic), with song mnemonics.
 - **Scale Degrees:** after a I–IV–V–I cadence, name the scale degree of a note, then hear it resolve to the tonic.
 
+Interval and scale-degree questions use Steinway & Sons Model B samples from the [University of Iowa Electronic Music Studios](https://theremin.music.uiowa.edu/MISpiano.html), trimmed and encoded to AAC (`samples/piano/<midi>.m4a`, one every 3 semitones from C2 to C6).
+
 Songs are the official 30-second previews from Apple's public iTunes Search API. Nothing is bundled. Stats and your playlist are saved in your browser.
 
 It's a single static page with no build step. To run it locally:
