@@ -229,6 +229,8 @@
         <select data-key="source"><option value="song">Popular songs</option><option value="pink">Pink noise</option><option value="white">White noise</option><option value="file">My audio file</option></select></label>
       <label data-for="boost cut gain comp" data-src="song">Song
         <select data-key="songOrder"><option value="random">New song each question</option><option value="keep">Keep same song</option></select></label>
+      <label data-for="boost cut gain comp" data-src="song">Songs from
+        <select data-key="songSet"><option value="all">All songs</option><option value="western">Western</option><option value="indian">Bollywood &amp; Indian</option><option value="world">World</option></select></label>
       <label data-for="boost cut gain comp" data-src="file" class="file" id="fileWrap"><input type="file" id="file" accept="audio/*"></label>
     </div>
     </details>
@@ -351,7 +353,7 @@ const SPEED = { slow:1.4, medium:1, fast:0.7 };
 const settings = Object.assign(
   { bands:'oct', choices:'4', lo:'63', hi:'16000', amount:'12', source:'song', songOrder:'random', gainLevel:'easy', volume:0.3, auto:false,
     ivSet:'diatonic', ivCustom:[3,4,7,12], ivDir:'up', ivRoot:'random', degSet:'diatonic', degKey:'random', speed:'medium',
-    names:'western', melNotes:'shuddha', melLen:'4', melSa:'random', drone:'on', chordSet:'triads', chordInv:'root', chordPlay:'block', compQ:'detect' },
+    songSet:'all', names:'western', melNotes:'shuddha', melLen:'4', melSa:'random', drone:'on', chordSet:'triads', chordInv:'root', chordPlay:'block', compQ:'detect' },
   JSON.parse(localStorage.getItem('earshot.settings') || '{}'));
 if (!settings.v2){ settings.source = 'song'; settings.v2 = true; }
 const saveSettings = () => localStorage.setItem('earshot.settings', JSON.stringify(settings));
@@ -625,7 +627,7 @@ function newQuestion(){
     return;
   }
   render();
-  const wantNewSong = usingSongs() && (settings.songOrder === 'random' || !engine.songBuf);
+  const wantNewSong = usingSongs() && (settings.songOrder === 'random' || !engine.songBuf || (song && !songPool().includes(song)));
   if (wantNewSong){
     const was = engine.playing;
     pickSong().then(() => { if (was && engine.playing) applyAudio(true); });
@@ -718,7 +720,8 @@ function render(){
     comp: COMP_PROMPT[q.ctype] || ''
   };
   $('#prompt').textContent = prompts[mode];
-  const src = { song:'Songs', pink:'Pink noise', white:'White noise', file:'My file' }[settings.source];
+  const src = { song: settings.songSet && settings.songSet !== 'all' ? { western:'Western', indian:'Indian', world:'World' }[settings.songSet] + ' songs' : 'Songs',
+    pink:'Pink noise', white:'White noise', file:'My file' }[settings.source];
   const cap = x => x[0].toUpperCase() + x.slice(1);
   $('#setSummary').textContent = '· ' + (mode === 'intervals' ? [settings.ivSet === 'custom' ? settings.ivCustom.length + ' intervals' : cap(settings.ivSet),
       { up:'ascending', down:'descending', both:'asc + desc', harm:'harmonic' }[settings.ivDir], settings.speed]
@@ -1005,6 +1008,36 @@ const STARTER = [
   79565507 /* Fast Car */, 1062400330 /* Jolene */, 1440827492 /* Tennessee Whiskey */, 1447401620 /* Despacito */,
   1817217063 /* Hips Don't Lie */, 1740845888 /* Could You Be Loved */
 ];
+const STARTER_IN = [
+  1073359419 /* Tum Hi Ho */, 1635014240 /* Kesariya */, 1169015785 /* Channa Mereya */, 1653219849 /* Apna Bana Le */,
+  1130322151 /* Chaiyya Chaiyya */, 300388792 /* Kal Ho Naa Ho */, 1443885535 /* Jai Ho (Slumdog Millionaire) */, 1123241921 /* Kun Faya Kun */,
+  1580955743 /* Raataan Lambiyan */, 1355010915 /* Lag Ja Gale */, 1340749968 /* Pehla Nasha */, 1355014338 /* Tujhe Dekha To */,
+  1562303434 /* Behti Hawa Sa Tha */, 1129830069 /* Tum Dil Ki Dhadkan Mein */, 1357639934 /* Tere Mast Mast Do Nain */,
+  1619744668 /* Naatu Naatu */, 1057567670 /* Gerua */, 1531596345 /* Brown Munde */, 1581006912 /* Lover */, 1258601659 /* Teri Ore */
+];   // Bollywood & Indian
+const STARTER_WD = [
+  1596532400 /* Dynamite — Korea */, 1533894669 /* How You Like That — Korea */, 1445144527 /* Gangnam Style — Korea */,
+  1679278167 /* Idol — Japan */, 704731865 /* Sukiyaki — Japan */, 1623677811 /* Last Last — Nigeria */, 1531532767 /* Essence — Nigeria */,
+  1640501238 /* Calm Down — Nigeria */, 739004068 /* Water No Get Enemy — Nigeria */, 1522732266 /* Jerusalema — South Africa */,
+  1469581442 /* The Girl from Ipanema — Brazil */, 1593185593 /* Envolver — Brazil */, 258647542 /* Macarena — Spain */,
+  31739286 /* Bamboleo — Spain/France */, 1716598344 /* Chan Chan — Cuba */, 1670245875 /* Provenza — Colombia */,
+  726378511 /* La Vie en rose — France */, 1444872841 /* Alors on danse — Belgium */, 1444130117 /* Aïcha — Algeria */,
+  880940097 /* Tamally Maak — Egypt */, 197999529 /* 7 Seconds — Senegal */, 1608356084 /* Pasoori — Pakistan */,
+  1354915829 /* Afreen Afreen — Pakistan */, 62446464 /* Orinoco Flow — Ireland */, 499332705 /* Şımarık — Turkey */,
+  1446013598 /* 99 Luftballons — Germany */, 1320781379 /* Beggin' — Italy */, 1422648513 /* Dancing Queen — Sweden */,
+  1699420863 /* Yuve Yuve Yu — Mongolia */
+];   // world music
+const STARTER_ALL = [...STARTER, ...STARTER_IN, ...STARTER_WD];
+const STYLE = new Map([...STARTER.map(id => [id, 'western']), ...STARTER_IN.map(id => [id, 'indian']), ...STARTER_WD.map(id => [id, 'world'])]);
+[1447401620, 1817217063, 1740845888].forEach(id => STYLE.set(id, 'world'));   // Despacito, Hips Don't Lie, Could You Be Loved
+const styleOf = it => STYLE.get(it.id) || 'mine';   // songs you added yourself only show under "All songs"
+// songs to pick from, following the "Songs from" setting (falls back to everything if that style is empty)
+function songPool(){
+  const pl = playlist || [], f = settings.songSet || 'all';
+  if (f === 'all') return pl;
+  const sub = pl.filter(p => styleOf(p) === f);
+  return sub.length ? sub : pl;
+}
 let playlist = JSON.parse(localStorage.getItem('earshot.playlist') || 'null');
 let song = null, songLoading = false;
 const songCache = new Map();
@@ -1018,7 +1051,7 @@ function dedupePlaylist(){
   const best = new Map();   // key -> item; the starter pack's original version wins
   for (const it of playlist){
     const k = songKey(it), cur = best.get(k);
-    if (!cur || (!STARTER.includes(cur.id) && STARTER.includes(it.id))) best.set(k, it);
+    if (!cur || (!STARTER_ALL.includes(cur.id) && STARTER_ALL.includes(it.id))) best.set(k, it);
   }
   const before = playlist.length;
   playlist = playlist.filter(it => best.get(songKey(it)) === it);
@@ -1043,7 +1076,7 @@ function loadStarter(){
 }
 async function loadStarter_(){
   // one batched lookup by track ID (stays well under the iTunes rate limit)
-  const r = await fetch('https://itunes.apple.com/lookup?id=' + STARTER.join(','));
+  const r = await fetch('https://itunes.apple.com/lookup?id=' + STARTER_ALL.join(','));
   if (!r.ok) throw new Error('lookup failed');
   const found = (await r.json()).results.filter(x => x.previewUrl).map(toItem);
   if (!found.length) throw new Error('no results');
@@ -1071,14 +1104,14 @@ async function pickSong(item){
   while (tries++ < 4){
     let it = item;
     if (!it){
-      const others = playlist.filter(p => !song || p.id !== song.id);
-      it = (others.length ? others : playlist)[Math.floor(Math.random() * (others.length || playlist.length))];
+      const pool = songPool(), others = pool.filter(p => !song || p.id !== song.id);
+      it = (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))];
     }
     song = it; songLoading = true; renderSong(); updateTransport();
     try {
       engine.songBuf = await decodeSong(it);
       songLoading = false; renderSong(); updateTransport();
-      const nxt = playlist[Math.floor(Math.random() * playlist.length)];
+      const pool = songPool(), nxt = pool[Math.floor(Math.random() * pool.length)];
       if (nxt) decodeSong(nxt).catch(() => {});   // prefetch
       return;
     } catch(e){ item = null; }
@@ -1130,10 +1163,10 @@ function initSongs(){
   };
   dedupePlaylist();
   renderPlaylist();
-  // one-time merge of the expanded starter pack into playlists saved before it existed
-  if (playlist && playlist.length && !localStorage.getItem('earshot.starterV2'))
-    loadStarter().then(() => localStorage.setItem('earshot.starterV2', '1')).catch(() => {});
-  else localStorage.setItem('earshot.starterV2', '1');
+  // one-time merge of the expanded starter pack (now with Indian and world music) into playlists saved before it existed
+  if (playlist && playlist.length && !localStorage.getItem('earshot.starterV3'))
+    loadStarter().then(() => localStorage.setItem('earshot.starterV3', '1')).catch(() => {});
+  else localStorage.setItem('earshot.starterV3', '1');
 }
 function setAB(on){
   processed = on;

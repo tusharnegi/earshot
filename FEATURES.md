@@ -32,3 +32,4 @@ Finished items move to **Done**.
 - [x] Interval reference panel: play each interval up/down/together, character, sargam, Western and Indian songs
 - [x] Chords mode: major/minor/dim/aug and 7ths, inversions, block or broken
 - [x] Compression mode: compressed or not, attack, ratio, release (level-matched)
+- [x] Starter pack: 20 Bollywood & Indian and 29 world songs (Korea, Japan, Nigeria, Brazil, Cuba, France, Egypt, Pakistan…), "Songs from" filter
