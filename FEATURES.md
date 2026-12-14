@@ -11,8 +11,6 @@ Finished items move to **Done**.
 ## Ideas (from earlier suggestions — move any you want into Up next)
 
 - [ ] Adaptive practice: ask your weak answers more often; level up after a run of correct answers
-- [ ] Chord quality training: major, minor, diminished, augmented, 7ths, inversions
-- [ ] Compression drill: fast vs slow attack, rough ratio
 - [ ] Reverb drill: short vs long decay
 - [ ] Stereo / panning drill, including spotting out-of-phase audio
 - [ ] Distortion: is it there or not?
@@ -29,3 +27,8 @@ Finished items move to **Done**.
 - [x] Mobile layout, home-screen icon, deployed to GitHub Pages
 - [x] Intervals and Scale Degrees modes with Steinway samples
 - [x] Shortcuts: `<` / `>` flat vs EQ'd, `T` toggle, `N` next
+- [x] Sargam mode: name the sargam of a 3–5 note melody (drone, shuddha or komal/tivra, pick from 4)
+- [x] Note names switch: Do Re Mi / Sa Re Ga (komal Re, tivra Ma) for Scale Degrees and Intervals
+- [x] Interval reference panel: play each interval up/down/together, character, sargam, Western and Indian songs
+- [x] Chords mode: major/minor/dim/aug and 7ths, inversions, block or broken
+- [x] Compression mode: compressed or not, attack, ratio, release (level-matched)
