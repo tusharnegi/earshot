@@ -33,3 +33,4 @@ Finished items move to **Done**.
 - [x] Chords mode: major/minor/dim/aug and 7ths, inversions, block or broken
 - [x] Compression mode: compressed or not, attack, ratio, release (level-matched)
 - [x] Starter pack: 20 Bollywood & Indian and 29 world songs (Korea, Japan, Nigeria, Brazil, Cuba, France, Egypt, Pakistan…), "Songs from" filter
+- [x] "Reference mixes" group: 20 songs known for their mixing and mastering, each with a note on why

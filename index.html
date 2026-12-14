@@ -137,6 +137,8 @@
   .songbar img:not([src]){visibility:hidden}
   .np{flex:1;min-width:140px;display:flex;flex-direction:column}
   .np span{color:var(--dim);font-size:13px}
+  .np .why{color:var(--accent);font-size:12px;margin-top:3px}
+  .np .why::before{content:'★ Reference mix · '}
   .songbar a{color:var(--dim);font-size:11px}
   .songs{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
   .songs summary{cursor:pointer;color:var(--dim);font-size:14px}
@@ -230,7 +232,7 @@
       <label data-for="boost cut gain comp" data-src="song">Song
         <select data-key="songOrder"><option value="random">New song each question</option><option value="keep">Keep same song</option></select></label>
       <label data-for="boost cut gain comp" data-src="song">Songs from
-        <select data-key="songSet"><option value="all">All songs</option><option value="western">Western</option><option value="indian">Bollywood &amp; Indian</option><option value="world">World</option></select></label>
+        <select data-key="songSet"><option value="all">All songs</option><option value="western">Western</option><option value="indian">Bollywood &amp; Indian</option><option value="world">World</option><option value="ref">Reference mixes</option></select></label>
       <label data-for="boost cut gain comp" data-src="file" class="file" id="fileWrap"><input type="file" id="file" accept="audio/*"></label>
     </div>
     </details>
@@ -244,7 +246,7 @@
 
     <div class="songbar" data-for="boost cut gain comp" data-src="song">
       <img id="npArt" alt="">
-      <div class="np"><b id="npTitle">No song loaded</b><span id="npArtist"></span></div>
+      <div class="np"><b id="npTitle">No song loaded</b><span id="npArtist"></span><span id="npWhy" class="why" hidden></span></div>
       <a id="npLink" target="_blank" rel="noopener">Preview via Apple Music</a>
       <button id="nextSong" class="ghost">Next song ↻</button>
     </div>
@@ -720,7 +722,7 @@ function render(){
     comp: COMP_PROMPT[q.ctype] || ''
   };
   $('#prompt').textContent = prompts[mode];
-  const src = { song: settings.songSet && settings.songSet !== 'all' ? { western:'Western', indian:'Indian', world:'World' }[settings.songSet] + ' songs' : 'Songs',
+  const src = { song: settings.songSet && settings.songSet !== 'all' ? { western:'Western songs', indian:'Indian songs', world:'World songs', ref:'Reference mixes' }[settings.songSet] : 'Songs',
     pink:'Pink noise', white:'White noise', file:'My file' }[settings.source];
   const cap = x => x[0].toUpperCase() + x.slice(1);
   $('#setSummary').textContent = '· ' + (mode === 'intervals' ? [settings.ivSet === 'custom' ? settings.ivCustom.length + ' intervals' : cap(settings.ivSet),
@@ -1027,15 +1029,38 @@ const STARTER_WD = [
   1446013598 /* 99 Luftballons — Germany */, 1320781379 /* Beggin' — Italy */, 1422648513 /* Dancing Queen — Sweden */,
   1699420863 /* Yuve Yuve Yu — Mongolia */
 ];   // world music
-const STARTER_ALL = [...STARTER, ...STARTER_IN, ...STARTER_WD];
-const STYLE = new Map([...STARTER.map(id => [id, 'western']), ...STARTER_IN.map(id => [id, 'indian']), ...STARTER_WD.map(id => [id, 'world'])]);
+// songs known for their mixing / mastering, with why each one is a reference
+const REF = new Map([
+  [1706428462, 'Aja: Grammy for Best Engineered Album, a studio-monitor test standard'],
+  [1706428468, 'Aja: Grammy for Best Engineered Album, clean and detailed'],
+  [617827657, 'The Nightfly: an early all-digital pop album, an audiophile favourite'],
+  [299545317, 'Brothers in Arms: Grammy for Best Engineered Album, an early digital landmark'],
+  [299545332, 'Brothers in Arms: Grammy for Best Engineered Album, wide and spacious'],
+  [1065973708, 'Dark Side of the Moon, engineered by Alan Parsons: tape-loop effects, 7/4'],
+  [1065973706, 'Dark Side of the Moon, engineered by Alan Parsons: the clocks, the huge toms'],
+  [1076060806, 'The famous gated-reverb drum fill'],
+  [580708184, "Bonham's drums miked in a stairwell at Headley Grange: huge room sound"],
+  [185716601, 'Toto IV: Grammy for Best Engineered Album'],
+  [724466700, 'Deep, controlled low end: a common speaker and sub test'],
+  [986800860, 'Punchy horns, bass and drums: an 80s production showcase'],
+  [1624173757, 'Come Away with Me: Grammy for Best Engineered Album, natural and intimate'],
+  [1784198381, 'Audiophile demo staple: close vocal, natural acoustic space'],
+  [1440797466, "Sub-bass drops that small speakers can't play: a low-end test"],
+  [380350246, 'A slow build from quiet to huge: dynamics and low brass'],
+  [1440838060, 'Phasing and filter sweeps in a dense psychedelic mix'],
+  [1746833079, 'Famously has no bass line'],
+  [617154360, 'Random Access Memories: Grammy for Best Engineered Album'],
+  [635770202, 'Layered twin guitars spread across the stereo field'],
+]);
+const STARTER_ALL = [...STARTER, ...STARTER_IN, ...STARTER_WD, ...[...REF.keys()].filter(id => !STARTER.includes(id))];
+const STYLE = new Map([...[...REF.keys()].map(id => [id, 'western']), ...STARTER.map(id => [id, 'western']), ...STARTER_IN.map(id => [id, 'indian']), ...STARTER_WD.map(id => [id, 'world'])]);
 [1447401620, 1817217063, 1740845888].forEach(id => STYLE.set(id, 'world'));   // Despacito, Hips Don't Lie, Could You Be Loved
 const styleOf = it => STYLE.get(it.id) || 'mine';   // songs you added yourself only show under "All songs"
 // songs to pick from, following the "Songs from" setting (falls back to everything if that style is empty)
 function songPool(){
   const pl = playlist || [], f = settings.songSet || 'all';
   if (f === 'all') return pl;
-  const sub = pl.filter(p => styleOf(p) === f);
+  const sub = pl.filter(p => f === 'ref' ? REF.has(p.id) : styleOf(p) === f);
   return sub.length ? sub : pl;
 }
 let playlist = JSON.parse(localStorage.getItem('earshot.playlist') || 'null');
@@ -1122,6 +1147,8 @@ async function pickSong(item){
 function renderSong(){
   $('#npTitle').textContent = song ? song.t : 'No song loaded';
   $('#npArtist').textContent = song ? song.a + (songLoading ? ' · loading…' : '') : '';
+  const why = song && REF.get(song.id);
+  $('#npWhy').hidden = !why; $('#npWhy').textContent = why || '';
   if (song && song.art) $('#npArt').src = song.art; else $('#npArt').removeAttribute('src');
   $('#npLink').hidden = !song || !song.link;
   if (song) $('#npLink').href = song.link;
@@ -1164,9 +1191,9 @@ function initSongs(){
   dedupePlaylist();
   renderPlaylist();
   // one-time merge of the expanded starter pack (now with Indian and world music) into playlists saved before it existed
-  if (playlist && playlist.length && !localStorage.getItem('earshot.starterV3'))
-    loadStarter().then(() => localStorage.setItem('earshot.starterV3', '1')).catch(() => {});
-  else localStorage.setItem('earshot.starterV3', '1');
+  if (playlist && playlist.length && !localStorage.getItem('earshot.starterV4'))
+    loadStarter().then(() => localStorage.setItem('earshot.starterV4', '1')).catch(() => {});
+  else localStorage.setItem('earshot.starterV4', '1');
 }
 function setAB(on){
   processed = on;
