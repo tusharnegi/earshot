@@ -51,3 +51,5 @@ _Nothing queued. Move ideas here, or add your own._
 - [x] Daily goal, day streak, calendar and 30-day accuracy chart
 - [x] Offline: everything except songs works without a connection
 - [x] Version number in the footer, with a git tag for every release
+- [x] Sing It: all 12 notes by default, live frequency (Hz) for your voice, the target and the meter edges
+- [x] Raag: 38 raags (was 11), aroha and avaroha shown after every answer and in a searchable reference

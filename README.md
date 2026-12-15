@@ -21,9 +21,9 @@ Ear training for audio engineers, in the browser. Identify frequencies, EQ boost
 - **Mastering:** pick which of two loudness-matched versions is over-limited.
 - **Progressions:** name common major- and minor-key chord progressions.
 - **Scales:** scales, modes, pentatonics and the ten thaats.
-- **Raag:** name the raag from a short phrase over a drone.
+- **Raag:** name the raag (38 of them) from a short phrase over a drone, with a searchable aroha and avaroha reference.
 - **In Tune?:** hear whether a note is sharp, flat or in tune, down to 5 cents.
-- **Sing It:** sing a named note and see how close you are. The microphone is only analysed in the page; nothing is recorded or sent.
+- **Sing It:** sing a named note and see how close you are, in cents and Hz. The microphone is only analysed in the page; nothing is recorded or sent.
 - **Find the Sa:** find a song's tonic on a keyboard.
 - **Intervals:** name the interval between two notes (ascending, descending or harmonic), with song mnemonics.
 - **Scale Degrees:** after a I–IV–V–I cadence, name the scale degree of a note, then hear it resolve to the tonic.

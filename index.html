@@ -121,14 +121,18 @@
   .primary kbd{margin-left:6px;background:rgba(0,0,0,.18);border-color:transparent;color:inherit;font-weight:400}
   .snote{font-size:44px;font-weight:700;text-align:center;line-height:1.2}
   .snote small{display:block;font-size:14px;font-weight:400;color:var(--dim)}
-  .smeter{position:relative;height:56px;margin:14px 0 8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .smeter{position:relative;height:64px;margin:8px 0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .smeter i{position:absolute;top:0;bottom:0}
   .szone{background:rgba(62,207,142,.2)}
   .smid{left:50%;width:1px;background:var(--good)}
   .sneedle{width:4px;margin-left:-2px;background:var(--bad);border-radius:2px;transition:left .06s linear}
   .sneedle.ok{background:var(--good)}
   .smeter span{position:absolute;bottom:4px;left:10px;font-size:11px;color:var(--dim)}
-  .smeter span+span{left:auto;right:10px}
+  .smeter span+span{left:50%;transform:translateX(-50%);background:var(--panel2);padding:0 5px;border-radius:4px;color:var(--text)}
+  .smeter span+span+span{left:auto;right:10px;transform:none;padding:0;color:var(--dim)}
+  .shz{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:12px;color:var(--dim)}
+  .shz div:last-child{text-align:right}
+  .shz b{display:block;font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}.shz b.old{color:var(--dim)}
   .shold{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
   .shold i{display:block;height:100%;width:0;background:var(--good)}
   .sstat{min-height:24px;margin:10px 0;text-align:center;color:var(--dim)}
@@ -140,10 +144,15 @@
   .kb .sel{background:var(--info);color:#06142b}
   .kb .good{background:var(--good);color:#04251a}.kb .bad{background:var(--bad);color:#2b0505}
   .bars.wide .bar{grid-template-columns:112px 1fr 40px}
-  #raagList{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
-  #raagList .ivb{flex-wrap:wrap}
-  #raagList .ph{display:flex;gap:8px;align-items:center;text-align:left;width:100%;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer;font-size:13px;min-height:36px}
-  #raagList .ph:hover{border-color:var(--accent)}
+  #raagList{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px;max-height:70vh;overflow:auto}
+  #raagList .ivrow[hidden]{display:none}
+  #raagFind{width:100%;max-width:320px;margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:inherit;font:inherit;font-size:16px}
+  .ph{line-height:2}.ph>span:first-child{line-height:1}.feedback .tip{line-height:1.9}
+  .refnote a{color:var(--info)}
+  .ph em{font-style:normal;color:var(--dim);display:inline-block;min-width:58px}
+  .aa{display:grid;gap:6px;margin-top:12px;max-width:460px}.aa b{color:var(--text)}
+  .ph{color:inherit;display:flex;gap:8px;align-items:center;text-align:left;width:100%;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer;font-size:13px;min-height:36px}
+  .ph:hover{border-color:var(--accent)}
   #ivrefList{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
   .ivrow{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;font-size:13px}
   .ivrow .ivh b{font-size:16px;margin-right:6px}
@@ -319,7 +328,7 @@
       <label data-for="scales">Direction
         <select data-key="scaleDir"><option value="both">Up, then down</option><option value="up">Up</option><option value="down">Down</option></select></label>
       <label data-for="raag">Raags
-        <select data-key="raagSet"><option value="three">First three</option><option value="five">Five common</option><option value="all">All eleven</option></select></label>
+        <select data-key="raagSet"><option value="all">All 38</option><option value="eleven">Eleven common</option><option value="five">Five to start</option><option value="three">Just three</option></select></label>
       <label data-for="raag">Play
         <select data-key="raagPlay"><option value="phrase">A phrase</option><option value="scale">Aroha and avaroha</option><option value="both">Both</option></select></label>
       <label data-for="tune">Difference
@@ -327,7 +336,7 @@
       <label data-for="tune">Compare
         <select data-key="tuneIv"><option value="0">Same note</option><option value="7">Fifth (Sa–Pa)</option><option value="12">Octave</option></select></label>
       <label data-for="sing">Notes
-        <select data-key="singSet"><option value="135">1, 3, 5</option><option value="diatonic">Major scale (1–7)</option><option value="chromatic">Chromatic (all 12)</option></select></label>
+        <select data-key="singSet"><option value="chromatic">All 12 notes</option><option value="diatonic">Shuddha only (major scale)</option><option value="komal">Komal and tivra only</option><option value="135">Sa, Ga, Pa only</option></select></label>
       <label data-for="sing">Your Sa
         <select data-key="singSa" id="singSa"></select></label>
       <label data-for="sing">Accuracy
@@ -397,7 +406,8 @@
     </div>
     <div class="sing" data-for="sing">
       <div class="snote" id="sNote"></div>
-      <div class="smeter" id="sMeter"><i class="szone" id="sZone"></i><i class="smid"></i><i class="sneedle" id="sNeedle" hidden></i><span>flat</span><span>sharp</span></div>
+      <div class="shz"><div>You<b id="sHz">–</b></div><div>Target<b id="sHzT"></b></div></div>
+      <div class="smeter" id="sMeter"><i class="szone" id="sZone"></i><i class="smid"></i><i class="sneedle" id="sNeedle" hidden></i><span id="sLo"></span><span id="sMidHz"></span><span id="sHi"></span></div>
       <div class="shold"><i id="sHold"></i></div>
       <div class="sstat" id="sStat" aria-live="polite"></div>
       <div class="sbtns"><button id="sMic" class="primary">Start microphone</button><button id="sGive" class="ghost">Give up: play the note</button></div>
@@ -430,10 +440,12 @@
       <div id="ivrefList"></div>
       <p class="refnote">Indian song examples come from music teacher Pratik Panchal’s “Musical Intervals with Bollywood Songs” (YouTube) and, for the perfect 5th, ideaVerse.in. I could only confirm these, so some intervals have none yet.</p>
     </details>
-    <details class="ivref" data-for="raag">
-      <summary>Raag reference: hear and check each raag</summary>
+    <details class="ivref" data-for="raag" open>
+      <summary>Raag reference: aroha and avaroha of all 38 raags</summary>
+      <input id="raagFind" type="search" placeholder="Find a raag or thaat" aria-label="Find a raag or thaat" autocomplete="off">
+      <p class="refnote" id="raagNone" hidden>No raag matches that.</p>
       <div id="raagList"></div>
-      <p class="refnote">These are short, simplified phrases on a piano, so they leave out meend and andolan. A dot below is the lower octave, a dot above the upper.</p>
+      <p class="refnote">These are short, simplified phrases on a piano, so they leave out meend and andolan. A dot below is the lower octave, a dot above the upper. Aroha and avaroha vary between gharanas; these were checked against <a href="https://tanarang.com/raag-index/" target="_blank" rel="noopener">Tanarang</a> and the <a href="https://ragajunglism.org/ragas/" target="_blank" rel="noopener">Hindustani Raga Index</a>.</p>
     </details>
     <details class="songs" data-for="boost cut gain comp match limit dist pan width two ring fix" data-src="song">
       <summary>Playlist · <span id="plCount">0</span> songs · search to add more</summary>
@@ -476,7 +488,7 @@
   Piano: Steinway &amp; Sons Model B samples from the <a href="https://theremin.music.uiowa.edu/MISpiano.html" target="_blank" rel="noopener" style="color:inherit">University of Iowa Electronic Music Studios</a>.<br>
   Protect your hearing: start quiet and keep the level comfortable — high frequencies and boosts can get loud fast. Headphones or flat monitors recommended.<br>
   <!-- bump on every release, and tag the commit with the same number -->
-  Earshot <a id="version" href="https://github.com/tusharnegi/earshot/tags" target="_blank" rel="noopener" style="color:inherit">v2.0</a>
+  Earshot <a id="version" href="https://github.com/tusharnegi/earshot/tags" target="_blank" rel="noopener" style="color:inherit">v2.1</a>
 </footer>
 
 <script>
@@ -504,7 +516,7 @@ const IV_DOWN = { 1:'Für Elise', 2:'Mary Had a Little Lamb', 3:'Hey Jude', 4:'S
   9:'Nobody Knows the Trouble I\'ve Seen' };
 const DEG = ['1','♭2','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
 const SOL = ['Do','Ra','Re','Me','Mi','Fa','Fi','Sol','Le','La','Te','Ti'];
-const DEG_SETS = { '135':[0,4,7], diatonic:[0,2,4,5,7,9,11], chromatic:[0,1,2,3,4,5,6,7,8,9,10,11] };
+const DEG_SETS = { '135':[0,4,7], diatonic:[0,2,4,5,7,9,11], chromatic:[0,1,2,3,4,5,6,7,8,9,10,11], komal:[1,3,6,8,10] };
 const MAJOR = [0,2,4,5,7,9,11,12];
 const SARGAM = ['Sa','komal Re','Re','komal Ga','Ga','Ma','tivra Ma','Pa','komal Dha','Dha','komal Ni','Ni'];
 const IV_CHAR = ['', 'Tense and dark: the smallest step', 'A plain step along the scale', 'Soft and sad: the minor sound',
@@ -568,9 +580,38 @@ const RAAG = {
   malkauns:{ n:'Malkauns', t:'Bhairavi', sa4:true, up:"S g m d n S'", dn:"S' n d m g S", ph:["m g - , m d n d - m - , g m g S -", ".d .n S m - - , g m g S -", "g m d n S' - , n d m - , g m g - S -"], tip:'five notes: no Re, no Pa; the drone is Sa and Ma' },
   durga:{ n:'Durga', t:'Bilawal', up:"S R m P D S'", dn:"S' D P m R S", ph:["S R m P D - , m P D - , m R - , .D S -", "P D m - R - , P - , D m R - , .D S -", "m P D S' - , D P - , m P D - m - R - S -"], tip:'five notes, all shuddha: no Ga, no Ni' },
   desh:{ n:'Desh', t:'Khamaj', up:"S R m P N S'", dn:"S' n D P m G R S", ph:["R m P - n D P - , D m G R - , G .N S -", "m P N S' - , R' n D P - , m G R - G .N S -"], tip:'R m P N going up, komal Ni coming down' },
-  todi:{ n:'Todi', t:'Todi', up:"S r g M d N S'", dn:"S' N d P M g r S", ph:[".d .N S r g - - , r - g r S -", "M d N S' - , N d P - , M g - r - S -", "g M d - P - , M g r - - g r S -"], tip:'komal Re, Ga, Dha with tivra Ma' },
-  bageshri:{ n:'Bageshri', t:'Kafi', up:"S g m D n S'", dn:"S' n D m g R S", ph:[".D .n S m - - , g m D - , m g R S -", "m D n D - , m P D m g - , R S -"], tip:'Kafi’s notes, resting on Ma, with little Pa' } };
-const RAAG_SETS = { three:['yaman','bhupali','bhairav'], five:['yaman','bhupali','bhairav','bhairavi','kafi'], all:Object.keys(RAAG) };
+  todi:{ n:'Todi', t:'Todi', up:"S r g M d N S'", dn:"S' N d P M g r S", ph:[".d .N S r g - - , M d P - , r g r S -", "M d N S' - , N d P - , M g - r - S -", "g M d - P - , M g r - - g r S -"], tip:'komal Re, Ga, Dha with tivra Ma' },
+  bageshri:{ n:'Bageshri', t:'Kafi', up:"S g m D n S'", dn:"S' n D m P D m g R S", ph:[".D .n S m - - , g m D - , m g R S -", "m D n D - , m P D m g - , R S -"], tip:'Kafi’s notes, resting on Ma, with little Pa' },
+  bihag:{ n:'Bihag', t:'Kalyan', up:".N S G m P N S'", dn:"S' N D P M G m G R S", ph:[".N S G - , G m G - , P M G m G - , R S -", "P M P G m G - , P M G m G - , R S -", "G m P N S' - , S' N D P - , M P G m G - , R S -"], tip:'both Ma; no Re or Dha going up; listen for P M G m G' },
+  bilawal:{ n:'Alhaiya Bilawal', t:'Bilawal', up:"S R G P D N S'", dn:"S' N D P D n D P m G R S", ph:["G R G P - , D n D P - , m G R S -", "G P D N S' - , S' N D P - , D n D P m G - , R S -"], tip:'major scale with a touch of komal Ni in D n D P' },
+  jaunpuri:{ n:'Jaunpuri', t:'Asavari', up:"S R m P d n S'", dn:"S' n d P m g R S", ph:["R m P - , m P n d - P - , d m P g - R S -", "m P d n S' - , R' n d P - , d m P g R S -"], tip:'komal Ga, Dha and Ni; no Ga going up' },
+  darbari:{ n:'Darbari Kanada', t:'Asavari', up:"S R g m P d n S'", dn:"S' d n P m P g m R S", ph:["S R g - - , g m R - S -", "m P d - n P - , m P g - m R - S -", ".d - .n S R - , g - m R S -"], tip:'slow and heavy; d n P and g m R coming down' },
+  bhimpalasi:{ n:'Bhimpalasi', t:'Kafi', up:".n S g m P n S'", dn:"S' n D P m g R S", ph:[".n S m - - , m g P m - , g m g R S -", "g m P n - D P - , m P g m - , g R S -", "P n S' - , n D P - , m g m - , g R S -"], tip:'Kafi’s notes; no Re or Dha going up; rests on Ma' },
+  sarang:{ n:'Brindavani Sarang', t:'Kafi', up:"S R m P N S'", dn:"S' n P m R S", ph:[".N S R - - , m R - , P m R - , .N S -", "R m P - , n P m R - , .N S -", "m P N S' - , R' S' n P - , m P n P m R - , S -"], tip:'no Ga, no Dha; shuddha Ni up, komal Ni down' },
+  rageshri:{ n:'Rageshri', t:'Khamaj', sa4:true, up:"S G m D n S'", dn:"S' n D m G m R S", ph:[".n .D .n S - , G m R S -", "G m D n D m - - , G m R S -", "G m D n S' - , n D m - , G m R - S -"], tip:'like Bageshri with shuddha Ga; no Pa' },
+  jog:{ n:'Jog', t:'Kafi', up:"S G m P n S'", dn:"S' n P m G m g S", ph:["S G m P - , G m g S - , .n S -", "G m P n P m - , G m g - S -", "P n S' - , n P m - , G m g S -"], tip:'both Ga; listen for G m g S; no Re, no Dha' },
+  kalavati:{ n:'Kalavati', t:'Khamaj', up:"S G P D n S'", dn:"S' n D P G P G S", ph:["S G P D - , P G - , P G S -", "G P D n D - P - , G P G S -", "P D S' - , n D P - , G D P G - S -"], tip:'five notes: no Re, no Ma; komal Ni' },
+  shivranjani:{ n:'Shivranjani', t:'Kafi', up:"S R g P D S'", dn:"S' D P g R S", ph:["S R g P - , D P g R - , g S R .D S -", "g P D S' - , D P g - R - , S -", "R g P D - P - , P g R - , S R .D S -"], tip:'Bhupali with komal Ga: no Ma, no Ni' },
+  hansdhwani:{ n:'Hansdhwani', t:'Bilawal', up:"S R G P N S'", dn:"S' N P G R S", ph:[".N R G P - G R - , G R S -", "G P N S' - , S' N P G - R - , G P G R S -", "R G P N - P G - , R G R S -"], tip:'five notes, all shuddha: no Ma, no Dha' },
+  charukeshi:{ n:'Charukeshi', t:'', up:"S R G m P d n S'", dn:"S' n d P m G R S", ph:[".d .n S R G - m G R - , S -", "R G m d P - - , R G m R - S -", "G m d n S' - , n d P - , m G R - S -"], tip:'major below Pa, komal Dha and Ni above' },
+  ahirbhairav:{ n:'Ahir Bhairav', t:'Bhairav', up:"S r G m P D n S'", dn:"S' n D P m G r S", ph:["G m P - , D n D P - , m G m r - - S -", ".n .D .n r - - S - , G m r - S -", "G m P D n S' - , S' n D P m - , G m r - - S -"], tip:'Bhairav below (komal Re), Kafi above (komal Ni)' },
+  kedar:{ n:'Kedar', t:'Kalyan', up:"S m G P M P D N S'", dn:"S' N D P M P D P m R S", ph:["S m - - , m P - , M P D P m - - , S R S -", "S m - G P - , M P D N S' - , D P - , M P D P m - , R S -", "P S' - , N D P - , M P D P m - - , R S -"], tip:'both Ma; leaps from Sa to Ma; M P D P m' },
+  hameer:{ n:'Hameer', t:'Kalyan', up:"S G m D N D S'", dn:"S' N D P M P G m R S", ph:["G m N D - - , D P - , G m R S -", "G m D N S' - , S' N D P - , M P D P - , G m P G m R S -"], tip:'both Ma; strong Dha reached by G m N D' },
+  tilakkamod:{ n:'Tilak Kamod', t:'Khamaj', up:".P .N S R G S R m P N S'", dn:"S' P D m G S R G S .N", ph:[".P .N S R G S - , R P m G - , S R G S .N -", "S R m P S' - , S' P D m G - , S R G S .N -"], tip:'winding; S R G S .N and the drop from upper Sa to Pa' },
+  jaijaiwanti:{ n:'Jaijaiwanti', t:'Khamaj', up:"S .D .n R R g R S R m P N S'", dn:"S' n D P m G R g R S", ph:[".D .n R - - , R g R S - , .N S .D .n R -", "R m P N S' - , S' n D P - , D m G R - , R g R S -", "G m P - m G R - , R g R S -"], tip:'both Ga and both Ni; listen for R g R S' },
+  bahar:{ n:'Bahar', t:'Kafi', up:"S m P g m n D N S'", dn:"S' n P m g m R S", ph:["S m - - , P m g m - , n P m - , g m R S -", "m n D N S' - - , n P m - , P g m R S -"], tip:'both Ni in n D N S; strong Ma; a spring raag' },
+  marwa:{ n:'Marwa', t:'Marwa', sa4:'sa', up:"S .D .N r G M D N S'", dn:"S' N D M G r S", ph:[".D .N r - - , G r - , .N .D S -", "r G M D - - , D M G r - - , .N .D S -", "G M D - , N D M G r - - , .N r S -"], tip:'no Pa; rests on komal Re and Dha, avoids Sa' },
+  puriya:{ n:'Puriya', t:'Marwa', sa4:'sa', up:".N r G M D N S'", dn:"S' N D M G M D G M G r S", ph:[".N r G - - , G M D G M G - , G M G r S -", "G M D N - - , N M G - - , M G r S -", ".N .D .N r G - - , N M G - , M G r S -"], tip:'Marwa’s notes, but rests on Ga and Ni' },
+  puriyadhanashree:{ n:'Puriya Dhanashree', t:'Poorvi', up:".N r G M P M d N S'", dn:"S' N d P M G M r G r S", ph:[".N r G M P - - , P M G M r G - , r S -", "M d N S' - , N r' N d P - - , M G M r G - , r S -", "M d P - , P M G M r G - - , M G r S -"], tip:'rests on Pa; listen for P M G M r G' },
+  shree:{ n:'Shree', t:'Poorvi', up:"S r M P N S'", dn:"S' r' N d P M P d M G r S", ph:["S r P - - , M P d M G r - - , G r S -", "S .N r - - , r P - - , M G r - , G r S -", "M P N S' r' - , N d P - , M d M G r - , S -"], tip:'the leap from komal Re to Pa' },
+  basant:{ n:'Basant', t:'Poorvi', up:"S G M d N S'", dn:"S' N d P M G M G r S", ph:["M d r' S' - , N d P - , M G M G - , r S -", "G M d N S' - , r' N d P - , M G - , M G r S -", "M d N M G - - , M G r S -"], tip:'lives near upper Sa; M d S; M G M G' },
+  lalit:{ n:'Lalit', t:'Poorvi', sa4:true, up:".N r G M d N S'", dn:"S' N d M d M m G M G r S", ph:[".N r G m - - , M m G - , M G r S -", "G M d N d M m - - , G - , M G r S -", "M d N S' - , r' N d M m - - , G M G r S -"], tip:'both Ma side by side (M m G); no Pa' },
+  multani:{ n:'Multani', t:'Todi', up:".N S g M P N S'", dn:"S' N d P M g r S", ph:[".N S M g - - , M g P - , M g - r S -", "g M P N S' - , N d P - , M g M g - r S -", "M P M g - - , P - , M g r S -"], tip:'Todi’s notes, but no Re or Dha going up; rests on Pa' },
+  madhuvanti:{ n:'Madhuvanti', t:'Todi', up:".N S g M P N S'", dn:"S' N D P M g R S", ph:[".N S g M P - - , M g - , S R S -", "g M P N S' - , S' N D P - , M P g - R S -", "D P M g - , M g P - , M g R S -"], tip:'komal Ga with tivra Ma, everything else shuddha' },
+  gujaritodi:{ n:'Gujari Todi', t:'Todi', sa4:'sa', up:"S r g M d N S'", dn:"S' N d M d M g r g r S", ph:["S r g M d - - , N d M g r - , g r S -", "M d N S' - , N d M g - , r g r S -"], tip:'Todi without Pa' } };
+const RAAG_FIRST = 'yaman bhupali bhairav bhairavi kafi khamaj malkauns durga desh todi bageshri'.split(' ');
+const RAAG_SETS = { three:RAAG_FIRST.slice(0, 3), five:RAAG_FIRST.slice(0, 5), eleven:RAAG_FIRST, all:Object.keys(RAAG) };
+const thaatOf = r => r.t ? r.t + ' thaat' : 'from Carnatic music';
 const SW = 'S r R g G m M P d D n N'.split(' ');
 // "G m d - , P" -> [{ s: semitones from Sa, t: beat, d: beats }] and the total length in beats
 function parsePhrase(str){
@@ -613,11 +654,12 @@ const settings = Object.assign(
   { bands:'oct', choices:'4', lo:'63', hi:'16000', amount:'12', source:'song', songOrder:'random', gainLevel:'easy', volume:0.3, auto:false,
     ivSet:'diatonic', ivCustom:[3,4,7,12], ivDir:'up', ivRoot:'random', degSet:'diatonic', degKey:'random', speed:'medium',
     songSet:'all', names:'western', melNotes:'shuddha', melLen:'4', melSa:'random', drone:'on', chordSet:'triads', chordInv:'root', chordPlay:'block', compQ:'detect', matchLevel:'easy', limLevel:'easy', progSet:'basic', scaleSet:'basic', scaleDir:'both',
-    raagSet:'three', raagPlay:'phrase', tuneLevel:'auto', tuneStep:0, tuneIv:'0', singSet:'135', singSa:'48', singTol:'50',
+    raagSet:'all', raagPlay:'phrase', tuneLevel:'auto', tuneStep:0, tuneIv:'0', singSet:'chromatic', singSa:'48', singTol:'50',
     widthSet:'two', twoSet:'boost', ringKind:'res', ringLevel:'easy', fixQ:'name', fixLevel:'easy', distLevel:'easy', panQ:'pos', panLevel:'easy', timeLevel:'easy',
     adaptive:false, goal:'20' },
   JSON.parse(localStorage.getItem('earshot.settings') || '{}'));
 if (!settings.v2){ settings.source = 'song'; settings.v2 = true; }
+if (!settings.v21){ if (settings.singSet === '135') settings.singSet = 'chromatic'; settings.raagSet = 'all'; settings.v21 = true; }     // the old defaults were only three notes / three raags
 const saveSettings = () => localStorage.setItem('earshot.settings', JSON.stringify(settings));
 const stats = JSON.parse(localStorage.getItem('earshot.stats') || '{}');
 const saveStats = () => localStorage.setItem('earshot.stats', JSON.stringify(stats));
@@ -939,9 +981,10 @@ function melodyChoices(mel){
 }
 // ---------- choice modes that share one shape ----------
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const capital = x => x[0].toUpperCase() + x.slice(1);
 const swHTML = s => `<span class="sw${s < 0 ? ' lo' : s >= 12 ? ' hi' : ''}">${swara(s)}</span>`;
-const droneEv = (Sa, len, ma) => settings.drone === 'on' ? [Sa - 12, Sa - (ma ? 7 : 5), Sa].map((m, i) => ({ drone:true, m, t:0, d:len, v:i === 2 ? .035 : .05 })) : [];
+const droneEv = (Sa, len, ma) => settings.drone === 'on' ? [Sa - 12, ma === 'sa' ? 0 : Sa - (ma ? 7 : 5), Sa].map((m, i) => ({ drone:true, m, t:0, d:len, v:i === 2 ? .035 : .05 })).filter(e => e.m) : [];     // ma: true = Sa and Ma, 'sa' = Sa alone (raags without Pa)
 // play a phrase over the drone; lead = seconds before it starts (a piano Sa fills the gap)
 function phraseEv(phrases, Sa, lead, ma){
   const b = .5 * SPEED[settings.speed], ev = []; let t = lead;
@@ -949,6 +992,10 @@ function phraseEv(phrases, Sa, lead, ma){
   phrases.forEach(p => { const { notes, len } = parsePhrase(p); notes.forEach(n => ev.push({ m:Sa + n.s, t:t + n.t * b, d:n.d * b * (n.d > 1 ? 1.1 : .98), v:.23 })); t += (len + 1) * b; });
   return [...droneEv(Sa, t + 1, ma), ...ev];
 }
+const show = p => parsePhrase(p).notes.map(n => swHTML(n.s)).join(' ');
+// play buttons for a raag: aroha, avaroha and (unless short) its phrases
+const raagRows = (id, short) => { const r = RAAG[id]; return [r.up, r.dn, ...(short ? [] : r.ph)].map((p, i) => `<button class="ph" data-r="${id}" data-i="${i}"><span>▶</span><span>${i < 2 ? `<em>${i ? 'Avaroha' : 'Aroha'}</em> ` : ''}${show(p)}</span></button>`).join(''); };
+function playRaagRow(e){ const b = e.target.closest('.ph'); if (!b) return; const r = RAAG[b.dataset.r]; playEv(phraseEv([[r.up, r.dn, ...r.ph][b.dataset.i]], 60, .7, r.sa4)); }
 const tuneCents = () => settings.tuneLevel === 'auto' ? TUNE_STEPS[settings.tuneStep] : +settings.tuneLevel;
 const X = {
   prog:{
@@ -992,13 +1039,13 @@ const X = {
       return settings.drone === 'on' ? [{ drone:true, m:q.sa - 12, t:0, d:end, v:.05 }, { drone:true, m:q.sa, t:0, d:end, v:.035 }, ...ev] : ev;
     } },
   raag:{
-    pool: () => RAAG_SETS[settings.raagSet], n: () => 11,
-    label: v => RAAG[v].n, sub: v => q.answered ? RAAG[v].t + ' thaat' : '',
+    pool: () => RAAG_SETS[settings.raagSet], n: () => 6,
+    label: v => RAAG[v].n, sub: v => q.answered ? thaatOf(RAAG[v]) : '',
     prompt: 'Which raag is this?',
-    summary: () => [{ three:'3 raags', five:'5 raags', all:'11 raags' }[settings.raagSet], { phrase:'phrase', scale:'aroha + avaroha', both:'both' }[settings.raagPlay],
+    summary: () => [{ three:'3 raags', five:'5 raags', eleven:'11 raags', all:'38 raags' }[settings.raagSet], { phrase:'phrase', scale:'aroha + avaroha', both:'both' }[settings.raagPlay],
       settings.drone === 'on' ? 'drone' : 'no drone', settings.speed],
-    tip: v => `${RAAG[v].n}: ${RAAG[v].tip} · ${RAAG[v].t} thaat · Sa = ${NOTE[q.sa % 12]}`,
-    tipHTML: v => X.raag.parts(v).map(p => parsePhrase(p).notes.map(n => swHTML(n.s)).join(' ')).join(' · '),
+    tip: v => `${RAAG[v].n}: ${RAAG[v].tip} · ${thaatOf(RAAG[v])} · Sa = ${NOTE[q.sa % 12]}`,
+    tipHTML: v => (settings.raagPlay === 'phrase' ? 'You heard: ' + show(X.raag.parts(v)[0]) : '') + [...new Set([v, q.guess, q.preview ?? v])].map(r => `<div class="aa"><b>${RAAG[r].n}</b>${raagRows(r, true)}</div>`).join(''),
     parts: v => { const r = RAAG[v], ph = r.ph[q.ph % r.ph.length]; return settings.raagPlay === 'phrase' ? [ph] : settings.raagPlay === 'scale' ? [r.up, r.dn] : [r.up, r.dn, ph]; },
     events: (v, full) => phraseEv(X.raag.parts(v), q.sa, full ? 1.8 : .7, RAAG[v].sa4) },
   tune:{
@@ -1134,7 +1181,7 @@ function checkDict(){
 const LEVELS = { tone:['choices','4','6','all'], boost:['amount','15','12','9','6','3'], cut:['amount','15','12','9','6','3'], width:['widthSet','two','three'], two:['amount','15','12','9','6','3'],
   match:['matchLevel','easy','medium','hard'], ring:['ringLevel','easy','medium','hard'], fix:['fixLevel','easy','medium','hard'], gain:['gainLevel','easy','medium','hard'], limit:['limLevel','easy','medium','hard'],
   dist:['distLevel','easy','medium','hard'], pan:['panLevel','easy','medium','hard'], intervals:['ivSet','simple','diatonic','all'], chords:['chordSet','basic','triads','all'], prog:['progSet','basic','major','all'],
-  scales:['scaleSet','basic','minors','modes','thaat'], degrees:['degSet','135','diatonic','chromatic'], sargam:['melLen','3','4','5'], dict:['melLen','3','4','5'], raag:['raagSet','three','five','all'],
+  scales:['scaleSet','basic','minors','modes','thaat'], degrees:['degSet','135','diatonic','chromatic'], sargam:['melLen','3','4','5'], dict:['melLen','3','4','5'], raag:['raagSet','three','five','eleven','all'],
   sing:['singSet','135','diatonic','chromatic'], timing:['timeLevel','easy','medium','hard'] };
 const run = { ok:0, miss:0, next:null };
 const resetRun = () => { run.ok = run.miss = 0; run.next = null; };
@@ -1263,13 +1310,15 @@ function singTick(){
   if (mode !== 'sing'){ micStop(); return; }
   const now = performance.now(), dt = Math.min(200, now - (sing.last || now)); sing.last = now;
   const nd = $('#sNeedle'), stat = $('#sStat');
-  if (now < sing.mute){ nd.hidden = true; if (!q.answered) stat.textContent = 'Listen…'; return; }
+  if (now < sing.mute){ nd.hidden = true; $('#sHz').className = 'old'; if (!q.answered) stat.textContent = 'Listen…'; return; }
   const b = sing.buf ||= new Float32Array(4096); sing.an.getFloatTimeDomainData(b);
   const m = detectPitch(b, engine.ctx.sampleRate);
-  if (m === null){ nd.hidden = true; if (now - sing.heard > 200) sing.held = 0; if (!q.answered) stat.textContent = 'Sing the note and hold it'; }
+  if (m === null){ nd.hidden = true; $('#sHz').className = 'old'; if (now - sing.heard > 200) sing.held = 0; if (!q.answered) stat.textContent = 'Sing the note and hold it'; }
   else {
     sing.heard = now;
     const off = ((m - singTarget()) % 12 + 18) % 12 - 6, cents = Math.round(off * 100), ok = Math.abs(cents) <= +settings.singTol;   // octave doesn't matter
+    sing.shift = Math.round(m - off) - singTarget(); singHz(singTarget() + sing.shift);
+    if (now - (sing.hzAt || 0) > 120){ sing.hzAt = now; $('#sHz').textContent = hzText(m); $('#sHz').className = ''; }     // slow enough to read
     nd.hidden = false; nd.classList.toggle('ok', ok); nd.style.left = Math.min(98, Math.max(2, 50 + cents / 4)) + '%';
     const deg = ((Math.round(m - q.sa) % 12) + 12) % 12;
     if (!q.answered) stat.textContent = ok ? 'That’s it, hold it…' : Math.abs(cents) < 100 ? `${Math.abs(cents)} cents ${cents > 0 ? 'sharp: go a little lower' : 'flat: go a little higher'}`
@@ -1279,6 +1328,14 @@ function singTick(){
   }
   $('#sHold').style.width = q.answered ? '100%' : Math.min(100, sing.held / 9) + '%';
   if (!q.answered && sing.held >= 900) singDone(true);
+}
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+const hzText = m => `${midiHz(m).toFixed(1)} Hz · ${noteName(Math.round(m))}`;
+// target and edge frequencies, in the octave being sung (the meter spans 2 semitones each way)
+function singHz(t){
+  if (sing.shown === t) return; sing.shown = t;
+  $('#sHzT').textContent = hzText(t); $('#sMidHz').textContent = midiHz(t).toFixed(1) + ' Hz';
+  $('#sLo').textContent = `flat · ${midiHz(t - 2).toFixed(0)} Hz`; $('#sHi').textContent = `${midiHz(t + 2).toFixed(0)} Hz · sharp`;
 }
 const singName = d => sargamNames() ? SARGAM[d] : SOL[d];
 function singPlay(m, d = 1.2){ sing.mute = performance.now() + d * 1000 + 500; sing.held = 0; return playEv([{ m, t:0, d, v:.24 }]); }
@@ -1290,6 +1347,8 @@ function singDone(ok){
 }
 function renderSing(){
   $('#sNote').innerHTML = singName(q.answer) + `<small>${DEG[q.answer]} · Sa is ${NOTE[q.sa % 12]}</small>`;
+  if (sing.q !== q){ sing.q = q; $('#sHz').textContent = '–'; }
+  sing.shown = null; singHz(singTarget() + (sing.on && sing.shift || 0));
   const tol = +settings.singTol / 4; $('#sZone').style.left = (50 - tol) + '%'; $('#sZone').style.width = tol * 2 + '%';
   $('#sMic').textContent = sing.on ? 'Stop microphone' : 'Start microphone'; $('#sGive').hidden = q.answered;
   if (!sing.on){ $('#sStat').textContent = q.answered ? '' : 'Start the microphone, then sing the note'; $('#sNeedle').hidden = true; }
@@ -1325,10 +1384,9 @@ function initSingAndSa(){
   };
   $('#fsCheck').onclick = checkSa;
   const list = $('#raagList');
-  const show = p => parsePhrase(p).notes.map(n => swHTML(n.s)).join(' ');
-  list.innerHTML = Object.entries(RAAG).map(([id, r]) => `<div class="ivrow"><div class="ivh"><b>${r.n}</b><span class="sg">${r.t} thaat</span></div><div class="ivs">${capital(r.tip)}</div>`
-    + [r.up, r.dn, ...r.ph].map((p, i) => `<button class="ph" data-r="${id}" data-i="${i}"><span>▶</span><span>${i < 2 ? (i ? 'Avaroha: ' : 'Aroha: ') : ''}${show(p)}</span></button>`).join('') + '</div>').join('');
-  list.onclick = e => { const b = e.target.closest('.ph'); if (!b) return; const r = RAAG[b.dataset.r]; playEv(phraseEv([[r.up, r.dn, ...r.ph][b.dataset.i]], 60, .7, r.sa4)); };
+  list.innerHTML = Object.entries(RAAG).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, r]) => `<div class="ivrow" data-find="${(r.n + ' ' + thaatOf(r)).toLowerCase()}"><div class="ivh"><b>${r.n}</b><span class="sg">${thaatOf(r)}</span></div><div class="ivs">${capital(r.tip)}</div>${raagRows(id)}</div>`).join('');
+  list.onclick = playRaagRow; $('#feedback').addEventListener('click', playRaagRow);
+  $('#raagFind').oninput = e => { const t = e.target.value.trim().toLowerCase(); let n = 0; list.querySelectorAll('.ivrow').forEach(el => { el.hidden = !el.dataset.find.includes(t); if (!el.hidden) n++; }); $('#raagNone').hidden = n > 0; };
 }
 // ---------- Match the EQ ----------
 const M_LO = 40, M_HI = 16000, M_DB = 15, M_Q = 1.41, M_PASS = 80;
@@ -1449,7 +1507,7 @@ function newQuestion(){
     else { pool = freqPool(); n = settings.choices === 'all' ? pool.length : +settings.choices; }
     let idx = pickIdx(pool);
     if (q && pool[idx] === q.answer && pool.length > 3) idx = (idx + 1 + Math.floor(Math.random()*(pool.length-1))) % pool.length;
-    ans = pool[idx]; choices = window_(pool, idx, n);
+    ans = pool[idx]; choices = mode === 'raag' && pool.length > n ? shuffle([ans, ...shuffle(pool.filter(v => v !== ans)).slice(0, n - 1)]) : window_(pool, idx, n);
   }
   q = { answer: ans, choices, ctype, answered:false, guess:null, preview:null };
   if (mode === 'dict') q.taps = [];
@@ -1600,7 +1658,7 @@ function render(){
     pink:'Pink noise', white:'White noise', file:'My file' }[settings.source];
   const cap = x => x[0].toUpperCase() + x.slice(1);
   $('#setSummary').textContent = '· ' + (X[mode] ? X[mode].summary()
-    : mode === 'sing' ? [{ '135':'1-3-5', diatonic:'Major scale', chromatic:'Chromatic' }[settings.singSet], settings.singSa === 'random' ? 'random Sa' : 'Sa = ' + noteName(+settings.singSa), `±${settings.singTol} cents`]
+    : mode === 'sing' ? [{ '135':'Sa, Ga, Pa', diatonic:'shuddha', komal:'komal + tivra', chromatic:'all 12 notes' }[settings.singSet], settings.singSa === 'random' ? 'random Sa' : 'Sa = ' + noteName(+settings.singSa), `±${settings.singTol} cents`]
     : mode === 'findsa' ? [src]
     : mode === 'tempo' ? ['60–180 BPM']
     : mode === 'dict' ? [settings.melNotes === 'all' ? 'komal + tivra' : 'shuddha', settings.melLen + ' notes', settings.drone === 'on' ? 'drone' : 'no drone', settings.speed]
