@@ -5,6 +5,7 @@ Ear training for audio engineers, in the browser. Identify frequencies, EQ boost
 - **Tone ID:** name the frequency of a sine tone (octave or ⅓-octave bands).
 - **EQ Boost / EQ Cut:** a band is boosted or cut on a song or noise. Switch between Flat and EQ and name the band.
 - **Gain Change:** compare A and B and name the level difference.
+- **Match EQ:** set frequency and gain by ear until your EQ matches a hidden target, scored out of 100.
 - **Compression:** compressed or not, fast vs slow attack, ratio, and fast vs slow release, with loudness matched between A and B.
 - **Chords:** major, minor, diminished, augmented and 7th chords, with inversions.
 - **Sargam:** after a drone sets Sa, pick the sargam of a short melody.

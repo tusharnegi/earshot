@@ -6,7 +6,8 @@ Finished items move to **Done**.
 
 ## Up next
 
-- [ ] 
+- [ ] Chord progressions: name the progression (I–V–vi–IV, ii–V–I…)
+- [ ] Raag recognition: short phrase over the drone, pick the raag (Yaman, Bhairav, Bhairavi, Kafi, Bhupali…); user to check the phrases
 
 ## Ideas (from earlier suggestions — move any you want into Up next)
 
@@ -19,6 +20,19 @@ Finished items move to **Done**.
 - [ ] Melodic dictation: hear a 3–5 note phrase, tap it back on a piano keyboard
 - [ ] Daily goal, streak calendar and accuracy-over-time chart
 - [ ] Offline mode for Intervals, Scale Degrees and noise modes
+- [ ] Fix the mix: name the problem (muddy, boxy, harsh, dull, thin) or pick the fix
+- [ ] Two-band EQ: spot two changes at once
+- [ ] Find the ringing: name the frequency of a narrow resonance or feedback tone
+- [ ] Delay time: slapback, 1/8, dotted 1/8, 1/4, or estimate the ms
+- [ ] Modulation effects: chorus, flanger, phaser or tremolo
+- [ ] Mastering A/B: over-limited or clean, loudness matched
+- [ ] Scales and modes, with thaat names where they match
+- [ ] Sing it back: sing a named note, the mic shows how sharp or flat
+- [ ] In tune or not: sharp, flat or in tune, 50 cents narrowing to 5
+- [ ] Find the Sa: find a song clip's tonic on a keyboard (each song's key needs checking)
+- [ ] Tempo guess: estimate the BPM
+- [ ] Taal recognition: Teentaal, Keherwa, Dadra, Rupak, Jhaptaal (needs licensed tabla samples)
+- [ ] Ahead or behind: is the snare early, late or on the grid
 
 ## Done
 
@@ -34,3 +48,4 @@ Finished items move to **Done**.
 - [x] Compression mode: compressed or not, attack, ratio, release (level-matched)
 - [x] Starter pack: 20 Bollywood & Indian and 29 world songs (Korea, Japan, Nigeria, Brazil, Cuba, France, Egypt, Pakistan…), "Songs from" filter
 - [x] "Reference mixes" group: 20 songs known for their mixing and mastering, each with a note on why
+- [x] Match EQ mode: drag a point or sliders until Yours sounds like Target, scored out of 100, three difficulties
