@@ -6,27 +6,15 @@ Finished items move to **Done**.
 
 ## Up next
 
-- [ ] 
+_Nothing queued. Move ideas here, or add your own._
 
 ## Ideas (from earlier suggestions — move any you want into Up next)
 
-- [ ] Adaptive practice: ask your weak answers more often; level up after a run of correct answers
 - [ ] Reverb drill: short vs long decay
-- [ ] Stereo / panning drill, including spotting out-of-phase audio
-- [ ] Distortion: is it there or not?
 - [ ] High-pass / low-pass cutoff frequency drill on songs
-- [ ] EQ Q / bandwidth drill: narrow or wide boost?
-- [ ] Melodic dictation: hear a 3–5 note phrase, tap it back on a piano keyboard
-- [ ] Daily goal, streak calendar and accuracy-over-time chart
-- [ ] Offline mode for Intervals, Scale Degrees and noise modes
-- [ ] Fix the mix: name the problem (muddy, boxy, harsh, dull, thin) or pick the fix
-- [ ] Two-band EQ: spot two changes at once
-- [ ] Find the ringing: name the frequency of a narrow resonance or feedback tone
 - [ ] Delay time: slapback, 1/8, dotted 1/8, 1/4, or estimate the ms
 - [ ] Modulation effects: chorus, flanger, phaser or tremolo
-- [ ] Tempo guess: estimate the BPM
 - [ ] Taal recognition: Teentaal, Keherwa, Dadra, Rupak, Jhaptaal (needs licensed tabla samples)
-- [ ] Ahead or behind: is the snare early, late or on the grid
 
 ## Done
 
@@ -50,3 +38,16 @@ Finished items move to **Done**.
 - [x] Sing It mode: sing a named note, the mic shows how sharp or flat
 - [x] In Tune? mode: sharp, flat or in tune, adapts from 50 down to 5 cents
 - [x] Find the Sa mode: find a song's tonic on a keyboard, 25 songs with checked keys
+- [x] EQ Width: narrow or wide boost (optional medium)
+- [x] Two-Band: spot two boosts, or boosts and cuts, at once
+- [x] Ringing: find a narrow resonance or feedback tone
+- [x] Fix the Mix: muddy, boxy, harsh, dull or thin; name the problem or pick the fix
+- [x] Distortion: clean or distorted, loudness matched, three difficulties
+- [x] Stereo: 3, 5 or 7 pan positions, or stereo / mono / out of phase
+- [x] Dictation: play a 3–5 note melody back on a piano keyboard
+- [x] Tempo: estimate the BPM of a drum loop, scored out of 100
+- [x] Timing: snare early, late or on the grid (50, 30 or 15 ms)
+- [x] Adaptive practice: weak answers come up more often, difficulty follows your streaks
+- [x] Daily goal, day streak, calendar and 30-day accuracy chart
+- [x] Offline: everything except songs works without a connection
+- [x] Version number in the footer, with a git tag for every release

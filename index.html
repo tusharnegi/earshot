@@ -91,6 +91,31 @@
   .tip{color:var(--dim);font-weight:400;font-size:14px;margin-top:4px}
   .ivref{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
   .ivref summary{cursor:pointer;color:var(--dim);font-size:14px}
+  .groups{display:none}
+  .sbtns.left{justify-content:flex-start}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .slots>span{min-width:62px;min-height:46px;padding:6px 8px;border:1px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+  .slots>span.f{border-style:solid;background:var(--panel2)}
+  .slots>span.good{border-color:var(--good);color:var(--good)}.slots>span.bad{border-color:var(--bad);color:var(--bad)}
+  .slots small{font-size:11px;font-weight:400;color:var(--dim)}
+  .goal{display:flex;align-items:baseline;gap:8px}.goal b{font-size:22px}.goal span{color:var(--dim);font-size:13px}
+  .gbar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:8px 0}
+  .gbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px}
+  .gset{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);margin-bottom:12px}
+  aside select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px}
+  .prog{margin-bottom:18px}.prog summary{cursor:pointer;color:var(--dim);font-size:13px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 16px;font-size:11px;text-align:center}
+  .cal em{font-style:normal;color:var(--dim)}
+  .cal i{font-style:normal;padding:6px 0;border-radius:6px;background:var(--panel2);color:var(--dim)}
+  .cal i.l1{background:rgba(245,165,36,.22);color:var(--text)}.cal i.l2{background:rgba(245,165,36,.45);color:var(--text)}.cal i.l3{background:var(--accent);color:#1a1200;font-weight:700}
+  .cal i.now{outline:1px solid var(--text)}.cal i.fut{background:none}
+  .chead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+  .chart{position:relative;margin:8px 0}.chart svg{display:block;width:100%;height:130px;touch-action:pan-y}
+  .chart text{fill:var(--dim);font-size:10px}
+  .ctip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%)}
+  .ctable table{width:100%;font-size:12px;border-collapse:collapse;margin-top:6px}.ctable td,.ctable th{text-align:left;padding:3px 0;border-bottom:1px solid var(--line);font-weight:400}.ctable th{color:var(--dim)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;z-index:9;max-width:90vw}
   .primary{background:var(--info);color:#06142b;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
   .primary:disabled{opacity:.4;cursor:default}
   .primary kbd{margin-left:6px;background:rgba(0,0,0,.18);border-color:transparent;color:inherit;font-weight:400}
@@ -150,7 +175,12 @@
     .vol input{width:110px}
     nav{padding:12px 16px 0}
     nav button{flex:1 1 30%;padding:10px 4px}
-    .grp{width:100%}
+    .grp{display:none}
+    .navrow{display:none}.navrow.cur{display:flex}
+    .groups{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    nav .groups button{flex:1;border:0;border-radius:0;padding:10px 2px;font-size:14px}
+    nav .groups button.cur{background:var(--panel2);color:var(--text);font-weight:600}
+    #tCheck,#dCheck{flex:1 1 100%}
     main{padding:12px 12px 18px;gap:12px}
     .card{padding:14px}
     .settings{gap:10px}
@@ -205,28 +235,42 @@
 </header>
 
 <nav id="tabs">
-  <div class="navrow"><span class="grp">Mixing</span>
+  <div class="groups" id="groups"><button data-g="eq">EQ</button><button data-g="sound">Sound</button><button data-g="harmony">Harmony</button><button data-g="melody">Melody</button><button data-g="rhythm">Rhythm</button></div>
+  <div class="navrow" data-g="eq"><span class="grp">EQ</span>
     <button data-mode="tone">Tone ID</button>
     <button data-mode="boost">EQ Boost</button>
     <button data-mode="cut">EQ Cut</button>
+    <button data-mode="width" title="Narrow or wide boost?">EQ Width</button>
+    <button data-mode="two" title="Spot two EQ changes at once">Two-Band</button>
+    <button data-mode="match" title="Set an EQ by ear until it matches the target">Match EQ</button>
+    <button data-mode="ring" title="Find a resonance or feedback tone">Ringing</button>
+    <button data-mode="fix" title="Name what is wrong with the mix">Fix the Mix</button>
+  </div>
+  <div class="navrow" data-g="sound"><span class="grp">Sound</span>
     <button data-mode="gain">Gain</button>
     <button data-mode="comp">Compression</button>
-    <button data-mode="match" title="Set an EQ by ear until it matches the target">Match EQ</button>
     <button data-mode="limit" title="Which version is over-limited?">Mastering</button>
+    <button data-mode="dist" title="Is it distorted?">Distortion</button>
+    <button data-mode="pan" title="Panning, mono and out-of-phase">Stereo</button>
   </div>
-  <div class="navrow"><span class="grp">Harmony</span>
+  <div class="navrow" data-g="harmony"><span class="grp">Harmony</span>
     <button data-mode="intervals">Intervals</button>
     <button data-mode="chords">Chords</button>
     <button data-mode="prog" title="Name the chord progression">Progressions</button>
     <button data-mode="scales" title="Scales, modes and thaats">Scales</button>
   </div>
-  <div class="navrow"><span class="grp">Melody</span>
+  <div class="navrow" data-g="melody"><span class="grp">Melody</span>
     <button data-mode="degrees" title="Scale degrees in a key (functional ear training)">Scale Degrees</button>
     <button data-mode="sargam" title="Name the sargam of a short melody">Sargam</button>
+    <button data-mode="dict" title="Play a melody back on a keyboard">Dictation</button>
     <button data-mode="raag" title="Name the raag from a short phrase">Raag</button>
     <button data-mode="tune" title="Is the second note sharp, flat or in tune?">In Tune?</button>
     <button data-mode="sing" title="Sing a named note into the microphone">Sing It</button>
     <button data-mode="findsa" title="Find the tonic of a song on a keyboard">Find the Sa</button>
+  </div>
+  <div class="navrow" data-g="rhythm"><span class="grp">Rhythm</span>
+    <button data-mode="tempo" title="Estimate the BPM">Tempo</button>
+    <button data-mode="timing" title="Is the snare early, late or on the grid?">Timing</button>
   </div>
 </nav>
 
@@ -234,18 +278,38 @@
   <section class="card">
     <details class="setbox" id="setbox"><summary>Settings <span id="setSummary"></span></summary>
     <div class="settings">
-      <label data-for="tone boost cut">Bands
+      <label data-for="tone boost cut ring">Bands
         <select data-key="bands"><option value="oct">Octave</option><option value="third">⅓ Octave</option></select></label>
-      <label data-for="tone boost cut">Choices
+      <label data-for="tone boost cut ring">Choices
         <select data-key="choices"><option value="4">4</option><option value="6">6</option><option value="all">All</option></select></label>
       <label data-for="tone boost cut">From
         <select data-key="lo" id="lo"></select></label>
       <label data-for="tone boost cut">To
         <select data-key="hi" id="hi"></select></label>
-      <label data-for="boost cut">Amount
+      <label data-for="boost cut width two">Amount
         <select data-key="amount"><option>15</option><option>12</option><option>9</option><option>6</option><option>3</option></select></label>
       <label data-for="gain">Difficulty
         <select data-key="gainLevel"><option value="easy">Easy (±3, ±6 dB)</option><option value="medium">Medium (±1–3 dB)</option><option value="hard">Hard (±0.5–1.5 dB)</option></select></label>
+      <label data-for="width">Widths
+        <select data-key="widthSet"><option value="two">Narrow or wide</option><option value="three">Narrow, medium or wide</option></select></label>
+      <label data-for="two">Changes
+        <select data-key="twoSet"><option value="boost">Two boosts</option><option value="mix">Boosts and cuts</option></select></label>
+      <label data-for="ring">Sound
+        <select data-key="ringKind"><option value="res">Ringing resonance</option><option value="fb">Feedback tone</option></select></label>
+      <label data-for="ring">Difficulty
+        <select data-key="ringLevel"><option value="easy">Easy (loud)</option><option value="medium">Medium</option><option value="hard">Hard (faint)</option></select></label>
+      <label data-for="fix">Answer with
+        <select data-key="fixQ"><option value="name">The problem</option><option value="fix">The fix</option></select></label>
+      <label data-for="fix">Difficulty
+        <select data-key="fixLevel"><option value="easy">Easy (obvious)</option><option value="medium">Medium</option><option value="hard">Hard (subtle)</option></select></label>
+      <label data-for="dist">Difficulty
+        <select data-key="distLevel"><option value="easy">Easy (heavy)</option><option value="medium">Medium</option><option value="hard">Hard (light)</option></select></label>
+      <label data-for="pan">Question
+        <select data-key="panQ"><option value="pos">Where is it panned?</option><option value="phase">Stereo, mono or out of phase</option></select></label>
+      <label data-for="pan" data-pan="pos">Positions
+        <select data-key="panLevel"><option value="easy">3 (left, centre, right)</option><option value="medium">5</option><option value="hard">7</option></select></label>
+      <label data-for="timing">Offset
+        <select data-key="timeLevel"><option value="easy">Easy (50 ms)</option><option value="medium">Medium (30 ms)</option><option value="hard">Hard (15 ms)</option></select></label>
       <label data-for="limit">Difficulty
         <select data-key="limLevel"><option value="easy">Easy (crushed)</option><option value="medium">Medium (too loud)</option><option value="hard">Hard (slightly pushed)</option></select></label>
       <label data-for="prog">Progressions
@@ -282,13 +346,13 @@
         <select data-key="degKey"><option value="random">Random key</option><option value="fixed">Always C</option></select></label>
       <label data-for="degrees intervals sing">Note names
         <select data-key="names"><option value="western">Do Re Mi</option><option value="sargam">Sa Re Ga</option></select></label>
-      <label data-for="sargam">Swaras
+      <label data-for="sargam dict">Swaras
         <select data-key="melNotes"><option value="shuddha">Shuddha only</option><option value="all">With komal &amp; tivra</option></select></label>
-      <label data-for="sargam">Length
+      <label data-for="sargam dict">Length
         <select data-key="melLen"><option value="3">3 notes</option><option value="4">4 notes</option><option value="5">5 notes</option></select></label>
-      <label data-for="sargam raag scales">Sa
+      <label data-for="sargam raag scales dict">Sa
         <select data-key="melSa"><option value="random">Random pitch</option><option value="fixed">Always C</option></select></label>
-      <label data-for="sargam raag scales">Drone
+      <label data-for="sargam raag scales dict">Drone
         <select data-key="drone"><option value="on">On</option><option value="off">Off</option></select></label>
       <label data-for="chords">Chords
         <select data-key="chordSet"><option value="basic">Major / minor</option><option value="triads">All triads</option><option value="sevenths">7th chords</option><option value="all">Triads + 7ths</option></select></label>
@@ -298,16 +362,16 @@
         <select data-key="chordPlay"><option value="block">Together</option><option value="arp">Broken (arpeggio)</option><option value="both">Broken, then together</option></select></label>
       <label data-for="comp">Question
         <select data-key="compQ"><option value="detect">Compressed or not?</option><option value="attack">Fast vs slow attack</option><option value="ratio">Ratio (2:1 / 4:1 / 10:1)</option><option value="release">Fast vs slow release</option><option value="mix">Mixed</option></select></label>
-      <label data-for="intervals degrees chords sargam prog scales raag">Speed
+      <label data-for="intervals degrees chords sargam dict prog scales raag">Speed
         <select data-key="speed"><option value="slow">Slow</option><option value="medium">Medium</option><option value="fast">Fast</option></select></label>
       <div data-for="intervals" data-iv="custom" class="chips" id="ivChips"></div>
-      <label data-for="boost cut gain comp match limit">Source
+      <label data-for="boost cut gain comp match limit dist pan width two ring fix">Source
         <select data-key="source"><option value="song">Popular songs</option><option value="pink">Pink noise</option><option value="white">White noise</option><option value="file">My audio file</option></select></label>
-      <label data-for="boost cut gain comp match limit" data-src="song">Song
+      <label data-for="boost cut gain comp match limit dist pan width two ring fix" data-src="song">Song
         <select data-key="songOrder"><option value="random">New song each question</option><option value="keep">Keep same song</option></select></label>
-      <label data-for="boost cut gain comp match limit findsa" data-src="song">Songs from
+      <label data-for="boost cut gain comp match limit findsa dist pan width two ring fix" data-src="song">Songs from
         <select data-key="songSet"><option value="all">All songs</option><option value="western">Western</option><option value="indian">Bollywood &amp; Indian</option><option value="world">World</option><option value="ref">Reference mixes</option></select></label>
-      <label data-for="boost cut gain comp match limit" data-src="file" class="file" id="fileWrap"><input type="file" id="file" accept="audio/*"></label>
+      <label data-for="boost cut gain comp match limit dist pan width two ring fix" data-src="file" class="file" id="fileWrap"><input type="file" id="file" accept="audio/*"></label>
     </div>
     </details>
 
@@ -318,7 +382,7 @@
       <span class="hint" id="hint"></span>
     </div>
 
-    <div class="songbar" data-for="boost cut gain comp match limit findsa" data-src="song">
+    <div class="songbar" data-for="boost cut gain comp match limit findsa dist pan width two ring fix" data-src="song">
       <img id="npArt" alt="">
       <div class="np"><b id="npTitle">No song loaded</b><span id="npArtist"></span><span id="npWhy" class="why" hidden></span></div>
       <a id="npLink" target="_blank" rel="noopener">Preview via Apple Music</a>
@@ -339,6 +403,16 @@
       <div class="sbtns"><button id="sMic" class="primary">Start microphone</button><button id="sGive" class="ghost">Give up: play the note</button></div>
       <p class="refnote">Any octave counts. Your voice is only measured in this page: nothing is recorded or sent anywhere.</p>
     </div>
+    <div class="match" data-for="tempo">
+      <label class="mrow"><span>Your guess</span><input type="range" class="mslider" id="tBpm" min="50" max="200" step="1"><output id="tOut"></output></label>
+      <div class="sbtns left"><button id="tCheck" class="primary">Check my guess <kbd class="kbd-only">Enter</kbd></button>
+        <button id="tTrue" class="ghost">Hear the real tempo</button><button id="tMine" class="ghost">Hear your guess</button></div>
+    </div>
+    <div data-for="dict">
+      <div class="slots" id="dSlots" aria-live="polite"></div>
+      <div class="kb wide" id="kb2"></div>
+      <div class="sbtns left"><button id="dCheck" class="primary">Check <kbd class="kbd-only">Enter</kbd></button><button id="dUndo" class="ghost">Undo last note</button></div>
+    </div>
     <div class="findsa" data-for="findsa">
       <div class="kb" id="kb"></div>
       <button id="fsCheck" class="primary">This is Sa <kbd class="kbd-only">Enter</kbd></button>
@@ -347,7 +421,8 @@
     <div class="feedback" id="feedback"></div>
     <div class="ruler" id="ruler"></div>
     <div class="row">
-      <label class="auto"><input type="checkbox" id="auto"> Auto-advance on correct</label>
+      <div class="opts"><label class="auto"><input type="checkbox" id="auto"> Auto-advance on correct</label>
+        <label class="auto" title="Asks your weak answers more often. 6 right in a row moves you up a difficulty level, 3 wrong in a row moves you down."><input type="checkbox" id="adaptive"> Adaptive: focus on weak spots, level up</label></div>
       <button id="next">Next → <kbd class="kbd-only">N</kbd></button>
     </div>
     <details class="ivref" data-for="intervals">
@@ -360,7 +435,7 @@
       <div id="raagList"></div>
       <p class="refnote">These are short, simplified phrases on a piano, so they leave out meend and andolan. A dot below is the lower octave, a dot above the upper.</p>
     </details>
-    <details class="songs" data-for="boost cut gain comp match limit" data-src="song">
+    <details class="songs" data-for="boost cut gain comp match limit dist pan width two ring fix" data-src="song">
       <summary>Playlist · <span id="plCount">0</span> songs · search to add more</summary>
       <form id="searchForm"><input id="searchQ" placeholder="Search for a song or artist…" autocomplete="off"><button>Search</button></form>
       <div id="results" class="list"></div>
@@ -371,6 +446,16 @@
   </section>
 
   <aside class="card">
+    <h3>Today</h3>
+    <div class="goal"><b id="gCount"></b><span id="gText"></span></div>
+    <div class="gbar" role="progressbar" aria-label="Daily goal" aria-valuemin="0" id="gBarW"><i id="gBar"></i></div>
+    <div class="gset"><span id="gStreak"></span><label>Goal <select id="gGoal"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label></div>
+    <details class="prog" id="progBox"><summary>Calendar and progress</summary>
+      <div class="cal" id="cal"></div>
+      <div class="chead"><b>Accuracy, last 30 days</b><select id="cWhich" aria-label="Which exercises"><option value="all">All exercises</option><option value="mode">This exercise</option></select></div>
+      <div class="chart" id="chart"></div>
+      <details class="ctable"><summary>Show as a table</summary><div id="cTable"></div></details>
+    </details>
     <h3>This session</h3>
     <div class="kpis">
       <div class="kpi"><b id="sScore">0/0</b><span id="sScoreL">Score</span></div>
@@ -383,14 +468,15 @@
     <button id="reset">Reset stats for this mode</button>
   </aside>
 </main>
+<div id="toast" role="status" hidden></div>
 
 <footer>
-  <span class="kbd-only">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>&lt;</kbd> flat / <kbd>&gt;</kbd> EQ'd (<kbd>T</kbd> toggles) · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> answer · <kbd>N</kbd> next. In Match EQ: <kbd>&lt;</kbd> target / <kbd>&gt;</kbd> yours, <kbd>F</kbd> flat, <kbd>Enter</kbd> check.</span>
+  <span class="kbd-only">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>&lt;</kbd> flat / <kbd>&gt;</kbd> EQ'd (<kbd>T</kbd> toggles) · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> answer · <kbd>N</kbd> next. In Match EQ: <kbd>&lt;</kbd> target / <kbd>&gt;</kbd> yours, <kbd>F</kbd> flat, <kbd>Enter</kbd> check. In Tempo and Dictation: <kbd>Enter</kbd> check, <kbd>Backspace</kbd> undo.</span>
   After answering, click any choice to hear what it sounds like.<br>
   Piano: Steinway &amp; Sons Model B samples from the <a href="https://theremin.music.uiowa.edu/MISpiano.html" target="_blank" rel="noopener" style="color:inherit">University of Iowa Electronic Music Studios</a>.<br>
   Protect your hearing: start quiet and keep the level comfortable — high frequencies and boosts can get loud fast. Headphones or flat monitors recommended.<br>
   <!-- bump on every release, and tag the commit with the same number -->
-  Earshot <a id="version" href="https://github.com/tusharnegi/earshot/tags" target="_blank" rel="noopener" style="color:inherit">v1.9</a>
+  Earshot <a id="version" href="https://github.com/tusharnegi/earshot/tags" target="_blank" rel="noopener" style="color:inherit">v2.0</a>
 </footer>
 
 <script>
@@ -402,9 +488,11 @@ const fmtF = f => f >= 1000 ? +(f/1000).toFixed(2) + 'k' : String(f);
 const fmtFull = f => f >= 1000 ? +(f/1000).toFixed(2) + ' kHz' : f + ' Hz';
 const fmtDb = d => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' dB';
 const dbToGain = d => Math.pow(10, d/20);
-const isFreqMode = m => ['tone','boost','cut'].includes(m);
-const isMusic = m => ['intervals','degrees','chords','sargam','prog','scales','raag','tune','sing'].includes(m);
-const hasSource = m => ['boost','cut','gain','comp','match','limit','findsa'].includes(m);   // modes that play songs / noise / a file
+const isFreqMode = m => ['tone','boost','cut','ring'].includes(m);
+const isBeat = m => m === 'tempo' || m === 'timing';       // modes that play a drum loop
+const isScored = m => m === 'match' || m === 'tempo';      // marked out of 100 instead of right / wrong
+const isMusic = m => ['intervals','degrees','chords','sargam','prog','scales','raag','tune','sing','dict'].includes(m);
+const hasSource = m => ['boost','cut','gain','comp','match','limit','findsa','dist','pan','width','two','ring','fix'].includes(m);   // modes that play songs / noise / a file
 const IV = ['P1','m2','M2','m3','M3','P4','TT','P5','m6','M6','m7','M7','P8'];
 const IV_NAME = ['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
 const IV_SETS = { simple:[4,7,12], diatonic:[2,4,5,7,9,11,12], all:[1,2,3,4,5,6,7,8,9,10,11,12] };
@@ -494,6 +582,17 @@ function parsePhrase(str){
   }
   return { notes: out, len: t };
 }
+const FIX = { // the problem, as the EQ change that causes it
+  muddy:{ f:280, q:.8, say:'thick, unclear lows', fix:'Cut around 300 Hz', why:'too much around 200–400 Hz' },
+  boxy:{ f:550, q:1.2, say:'like inside a box', fix:'Cut around 550 Hz', why:'too much around 400–700 Hz' },
+  harsh:{ f:3200, q:1.2, say:'hurts when loud', fix:'Cut around 3 kHz', why:'too much around 2–5 kHz' },
+  dull:{ f:5000, type:'highshelf', say:'no air or sparkle', fix:'Boost the highs above 5 kHz', why:'not enough top end' },
+  thin:{ f:250, type:'lowshelf', say:'no body', fix:'Boost the lows below 250 Hz', why:'not enough low end' } };
+const PHASE = { stereo:['Stereo','normal'], mono:['Mono','both sides the same'], flip:['Out of phase','one side flipped'] };
+const BEATS = { // 16 steps: x = full hit, o = soft hit
+  rock:{ k:'x.......x.x.....', s:'....x.......x...', h:'x.o.x.o.x.o.x.o.' }, hats:{ k:'x.....x.x.......', s:'....x.......x...', h:'xoooxoooxoooxooo' },
+  four:{ k:'x...x...x...x...', s:'....x.......x...', h:'..x...x...x...x.' }, hop:{ k:'x..x......x..x..', s:'....x.......x...', h:'x.o.x.o.x.o.x.o.' },
+  shuffle:{ k:'x.......x.......', s:'....x.......x...', h:'x.o.x.o.x.o.x.o.', swing:.66 } };
 const TUNE_STEPS = [50,35,25,18,12,8,5];
 const TUNE_NAME = { flat:['Flat','♭ too low'], in:['In tune',''], sharp:['Sharp','♯ too high'] };
 // over-limiting: the limiter's threshold, then how hard the result is pushed into clipping
@@ -514,13 +613,16 @@ const settings = Object.assign(
   { bands:'oct', choices:'4', lo:'63', hi:'16000', amount:'12', source:'song', songOrder:'random', gainLevel:'easy', volume:0.3, auto:false,
     ivSet:'diatonic', ivCustom:[3,4,7,12], ivDir:'up', ivRoot:'random', degSet:'diatonic', degKey:'random', speed:'medium',
     songSet:'all', names:'western', melNotes:'shuddha', melLen:'4', melSa:'random', drone:'on', chordSet:'triads', chordInv:'root', chordPlay:'block', compQ:'detect', matchLevel:'easy', limLevel:'easy', progSet:'basic', scaleSet:'basic', scaleDir:'both',
-    raagSet:'three', raagPlay:'phrase', tuneLevel:'auto', tuneStep:0, tuneIv:'0', singSet:'135', singSa:'48', singTol:'50' },
+    raagSet:'three', raagPlay:'phrase', tuneLevel:'auto', tuneStep:0, tuneIv:'0', singSet:'135', singSa:'48', singTol:'50',
+    widthSet:'two', twoSet:'boost', ringKind:'res', ringLevel:'easy', fixQ:'name', fixLevel:'easy', distLevel:'easy', panQ:'pos', panLevel:'easy', timeLevel:'easy',
+    adaptive:false, goal:'20' },
   JSON.parse(localStorage.getItem('earshot.settings') || '{}'));
 if (!settings.v2){ settings.source = 'song'; settings.v2 = true; }
 const saveSettings = () => localStorage.setItem('earshot.settings', JSON.stringify(settings));
 const stats = JSON.parse(localStorage.getItem('earshot.stats') || '{}');
 const saveStats = () => localStorage.setItem('earshot.stats', JSON.stringify(stats));
 let mode = localStorage.getItem('earshot.mode') || 'tone';
+if (!document.querySelector(`#tabs [data-mode="${mode}"]`)) mode = 'tone';     // a saved mode this version doesn't have
 const session = {};
 
 // ---------- audio engine ----------
@@ -541,10 +643,19 @@ const engine = {
     this.comp = ctx.createDynamicsCompressor(); this.makeup = ctx.createGain();
     this.comp.threshold.value = 0; this.comp.ratio.value = 1; this.comp.knee.value = 0;
     this.anPre = ctx.createAnalyser(); this.anComp = ctx.createAnalyser(); this.anPre.fftSize = this.anComp.fftSize = 2048;
-    this.srcGain.connect(this.dry); this.srcGain.connect(this.eq); this.eq.connect(this.comp);
+    this.srcGain.connect(this.dry); this.srcGain.connect(this.eq); this.eq2 = ctx.createBiquadFilter(); this.eq2.type = 'peaking'; this.eq2.gain.value = 0;
+    this.eq.connect(this.eq2); this.eq2.connect(this.comp);
     // drive -> clipper is only active in the Mastering mode (no curve = pass-through)
     this.drive = ctx.createGain(); this.clip = ctx.createWaveShaper();
-    this.comp.connect(this.drive); this.drive.connect(this.clip); this.clip.connect(this.makeup); this.makeup.connect(this.wet);
+    this.comp.connect(this.drive); this.drive.connect(this.clip); this.clip.connect(this.makeup);
+    // stereo stage: a 2x2 mix of left and right (identity unless the Stereo mode changes it)
+    const up = ctx.createGain(), split = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(2);
+    up.channelCount = 2; up.channelCountMode = 'explicit';      // mono sources become left = right
+    this.makeup.connect(up); up.connect(split);
+    this.mx = [1, 0, 0, 1].map((v, i) => { const g = ctx.createGain(); g.gain.value = v; split.connect(g, i >> 1); g.connect(merge, 0, i & 1); return g; });   // L>L, L>R, R>L, R>R
+    merge.connect(this.wet);
+    this.ringOsc = ctx.createOscillator(); this.ringGain = ctx.createGain(); this.ringGain.gain.value = 0;
+    this.ringOsc.connect(this.ringGain); this.ringGain.connect(this.wet); this.ringOsc.start();
     this.srcGain.connect(this.anPre); this.clip.connect(this.anComp);
     setInterval(() => this.matchLevels(), 100);
     this.dry.connect(this.trim); this.wet.connect(this.trim);
@@ -584,9 +695,10 @@ const engine = {
     } else {
       src = ctx.createBufferSource(); src.loop = true;
       const music = kind === 'file' || kind === 'song';
-      src.buffer = kind === 'file' ? this.fileBuf : kind === 'song' ? this.songBuf : this.noise(kind);
+      src.buffer = kind === 'file' ? this.fileBuf : kind === 'song' ? this.songBuf : kind === 'beat' ? this.beatBuf : this.noise(kind);
       this.srcGain.gain.value = music ? 0.5 : 1;
-      src.start(at, music ? Math.random()*src.buffer.duration*0.6 : 0);
+      this.startOff = music ? Math.random()*src.buffer.duration*0.6 : 0; this.startAt = at;
+      src.start(at, this.startOff);
     }
     src.connect(this.srcGain);
     this.src = src; this.kind = kind; this.playing = true;
@@ -615,6 +727,35 @@ const engine = {
     this.dry.gain.setTargetAtTime(on ? 0 : 1, t, tc);
     this.trim.gain.setTargetAtTime(on ? dbToGain(trimDb) : 1, t, tc);
   },
+  // everything the EQ / stereo drills can change; anything left out goes back to neutral
+  setFx(f){
+    const t = this.ctx.currentTime, e2 = f.eq2 || [1000, 0, 1], m = f.mx || [1, 0, 0, 1];
+    this.eq.type = f.type || 'peaking';
+    this.eq2.frequency.setValueAtTime(e2[0], t); this.eq2.gain.setValueAtTime(e2[1], t); this.eq2.Q.setValueAtTime(e2[2], t);
+    this.mx.forEach((g, i) => g.gain.setTargetAtTime(m[i], t, .01));
+    if (f.ring) this.ringOsc.frequency.setValueAtTime(f.ring[0], t);
+    this.ringGain.gain.setTargetAtTime(f.ring ? f.ring[1] : 0, t, .02);
+  },
+  // two-bar drum loop, synthesized. pat: 16 steps of kick / snare / hat; off: snare offset in ms
+  setBeat({ bpm, pat, off = 0 }){
+    const key = [bpm, pat, off].join(); if (key === this.beatKey) return false;
+    this.beatKey = key;
+    const sr = this.ctx.sampleRate, step = 60 / bpm / 4, n = Math.round(step * 32 * sr), buf = this.ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    if (!this.drums){
+      const mk = (len, f) => { const a = new Float32Array(Math.floor(len * sr)); let st = {}; for (let i = 0; i < a.length; i++) a[i] = f(i / sr, st) * Math.min(1, (a.length - i) / 200); return a; };
+      const nz = () => Math.random() * 2 - 1;
+      this.drums = {
+        k: mk(.3, (t, s) => { s.p = (s.p || 0) + 2 * Math.PI * (48 + 110 * Math.exp(-t * 35)) / sr; return Math.sin(s.p) * Math.exp(-t * 11); }),
+        s: mk(.2, (t, s) => { const x = nz(), h = x - (s.x || 0); s.x = x; return (h * .38 * Math.exp(-t * 24) + Math.sin(2 * Math.PI * 190 * t) * .5 * Math.exp(-t * 30)); }),
+        h: mk(.05, (t, s) => { const x = nz(), h = x - (s.x || 0); s.x = x; const y = h - (s.y || 0); s.y = h; return y * .1 * Math.exp(-t * 90); }) };
+    }
+    const hit = (smp, at, v) => { let i0 = Math.round(at * sr); i0 = ((i0 % n) + n) % n; for (let i = 0; i < smp.length; i++) d[(i0 + i) % n] += smp[i] * v; };
+    const P = BEATS[pat], sw = P.swing ? step * P.swing : 0;
+    for (let b = 0; b < 32; b++) for (const [name, k] of [['k', P.k], ['s', P.s], ['h', P.h]])
+      if (k[b % 16] !== '.') hit(this.drums[name], b * step + (b % 4 === 2 ? sw : 0) + (name === 's' ? off / 1000 : 0), k[b % 16] === 'x' ? 1 : .5);
+    for (let i = 0; i < n; i++) d[i] *= .42;
+    this.beatBuf = buf; return true;
+  },
   setVolume(v){ if (this.ctx) this.vol.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); },
   setComp(p){
     const c = this.comp, t = this.ctx.currentTime, dr = p && p.drive;
@@ -627,8 +768,27 @@ const engine = {
     c.threshold.setValueAtTime(p.thr, t); c.ratio.setValueAtTime(p.ratio, t); c.knee.setValueAtTime(4, t);
     c.attack.setValueAtTime(p.atk, t); c.release.setValueAtTime(p.rel, t);
     this.minMake = .02;
-    if (this.compKey !== key){ this.compKey = key; this.ePre = this.eComp = 0; this.nMatch = 0; if (dr) this.makeup.gain.setValueAtTime(.35, t); }
+    if (this.compKey !== key){ this.compKey = key; this.ePre = this.eComp = 0; this.nMatch = 0; this.predict(p, t); }
     this.autoMatch = true;
+  },
+  // run the next second of audio through a simple model of compressor > drive > clipper to find the starting makeup gain
+  predict(p, t){
+    const buf = this.src && this.src.buffer; if (!buf) return;
+    const sr = buf.sampleRate, n = buf.length, L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
+    const from = Math.floor((this.startOff + Math.max(0, t - this.startAt)) * sr), g0 = this.srcGain.gain.value, blk = Math.round(sr * .003);
+    const dr = p.drive ? dbToGain(p.drive) : 1, auto = p.ratio > 1 ? dbToGain(-.6 * p.thr * (1 - 1 / p.ratio)) : 1;     // auto: the gain browsers add after a compressor
+    const clip = x => { const a = Math.abs(x); return !p.drive || a < .8 ? x : Math.sign(x) * (.8 + .2 * Math.tanh((Math.min(a, 1) - .8) / .2)); };
+    const up = Math.exp(-.003 / Math.max(.001, p.atk)), down = Math.exp(-.003 / p.rel);
+    let env = 0, a = 0, b = 0;
+    for (let i = 0; i < sr; i += blk){
+      let pk = 0; for (let j = 0; j < blk; j += 2){ const k = (from + i + j) % n; pk = Math.max(pk, Math.abs(L[k]), Math.abs(R[k])); }
+      pk *= g0; env = pk + (env - pk) * (pk > env ? up : down);
+      const over = 20 * Math.log10(env + 1e-9) - p.thr, g = (p.ratio > 1 && over > 0 ? dbToGain(-over * (1 - 1 / p.ratio)) : 1) * auto * dr;
+      for (let j = 0; j < blk; j += 4){ const k = (from + i + j) % n, l = L[k] * g0, r = R[k] * g0, x = (l + r) / 2, y = (clip(l * g) + clip(r * g)) / 2; a += x * x; b += y * y; }
+    }
+    if (a < 1e-9 || b < 1e-9) return;
+    const c = sr / 4; this.ePre = a / c; this.eComp = b / c; this.nMatch = 5;
+    this.makeup.gain.cancelScheduledValues(t); this.makeup.gain.setValueAtTime(Math.min(10, Math.max(this.minMake, Math.sqrt(a / b) * (p.ratio > 1 ? .88 : 1))), t);    // .88: measured, a compressor needs a moment to clamp down
   },
   // keep the compressed path as loud as the original (RMS, ~1 s smoothing) so loudness never gives the answer away
   matchLevels(){
@@ -848,6 +1008,77 @@ const X = {
     summary: () => [settings.tuneLevel === 'auto' ? `adapts (now ${tuneCents()} cents)` : `${tuneCents()} cents`, { 0:'same note', 7:'fifth', 12:'octave' }[settings.tuneIv]],
     tip: v => (v === 'in' ? 'The second note was exactly in tune' : `The second note was ${q.cents} cents ${v}`) + (settings.tuneLevel === 'auto' ? ` · next question: ${tuneCents()} cents` : ''),
     events: v => { const r = q.sa, c = v === 'flat' ? -q.cents : v === 'sharp' ? q.cents : 0; return [{ tone:true, m:r, t:0, d:1, v:.14 }, { tone:true, m:r + +settings.tuneIv + c / 100, t:1.12, d:1.2, v:.14 }]; } },
+  width:{
+    pool: () => settings.widthSet === 'two' ? ['narrow','wide'] : ['narrow','medium','wide'], n: () => 3,
+    label: capital, sub: v => ({ narrow:'one spot', medium:'in between', wide:'a broad area' }[v]),
+    prompt: () => `How wide is this ${settings.amount} dB boost?`, b: 'EQ (boost)',
+    init: q => { q.freq = pick([125,250,500,1000,2000,4000,8000]); },
+    summary: () => [settings.widthSet === 'two' ? 'Narrow or wide' : '3 widths', settings.amount + ' dB'],
+    fx: v => ({ eq:[q.freq, +settings.amount, { narrow:6, medium:1.8, wide:.6 }[v]] }),
+    tip: v => `The boost is at ${fmtFull(q.freq)} with Q ${{ narrow:6, medium:1.8, wide:.6 }[v]}. Narrow boosts ring or whistle; wide ones change the whole tone.` },
+  two:{
+    make: () => {
+      const bands = [125,250,500,1000,2000,4000,8000], mix = settings.twoSet === 'mix', sg = () => mix && Math.random() < .5 ? -1 : 1;
+      const ok = (a, b) => b - a >= 2, key = (a, x, b, y) => `${bands[a]},${x};${bands[b]},${y}`;
+      let a, b; do { a = Math.floor(Math.random() * 7); b = Math.floor(Math.random() * 7); } while (!ok(a, b));
+      const x = sg(), y = sg(), ans = key(a, x, b, y), set = new Set([ans]);
+      while (set.size < 4){   // wrong options: one band moved, or (with cuts) one direction flipped
+        let A = a, Bn = b, X1 = x, Y1 = y; const r = Math.random();
+        if (mix && r < .4){ if (Math.random() < .5) X1 = -x; else Y1 = -y; }
+        else { const mv = Math.random(); if (mv < .6) A += pick([-2,-1,1,2]); if (mv > .4) Bn += pick([-2,-1,1,2]); }   // sometimes both, so every pair has enough options
+        if (A >= 0 && Bn < 7 && ok(A, Bn)) set.add(key(A, X1, Bn, Y1));
+      }
+      return { ans, choices:[...set].sort(() => Math.random() - .5) };
+    },
+    parse: v => v.split(';').map(x => x.split(',').map(Number)),
+    label: v => X.two.parse(v).map(([f, d]) => `${d > 0 ? '▲' : '▼'} ${fmtFull(f)}`).join(' · '), sub: () => '',
+    prompt: () => settings.twoSet === 'mix' ? `Two bands changed by ${settings.amount} dB: which ones, and up or down?` : `Which two bands are boosted by ${settings.amount} dB?`, b: 'EQ (two changes)',
+    init: q => { q.statKey = settings.amount + ' dB'; },
+    summary: () => [settings.twoSet === 'mix' ? 'boosts + cuts' : 'two boosts', settings.amount + ' dB'],
+    fx: v => { const [[f, d], [g, e]] = X.two.parse(v), a = +settings.amount; return { eq:[f, d * a, 1.41], eq2:[g, e * a, 1.41] }; },
+    tip: () => '▲ is a boost, ▼ is a cut. Find the more obvious one first, then listen past it for the other.' },
+  ring:{
+    pool: () => { const p = (settings.bands === 'third' ? THIRD : OCT).filter(f => f >= 125 && f <= 8000); return p; },
+    n: () => settings.choices === 'all' ? 99 : +settings.choices,
+    label: fmtFull, sub: () => '',
+    prompt: () => settings.ringKind === 'fb' ? 'What frequency is the feedback tone?' : 'What frequency is ringing?', b: 'B · Ringing',
+    summary: () => [settings.ringKind === 'fb' ? 'feedback' : 'resonance', capital(settings.ringLevel), settings.bands === 'third' ? '⅓ oct' : 'octave'],
+    fx: v => { const L = settings.ringLevel; return settings.ringKind === 'fb' ? { ring:[v, { easy:.08, medium:.035, hard:.015 }[L]] } : { eq:[v, { easy:22, medium:17, hard:12 }[L], 22] }; },
+    tip: v => settings.ringKind === 'fb' ? 'Live sound fix: a narrow cut on the graphic or parametric EQ at that frequency.' : `A narrow cut (Q 10 or more) at ${fmtFull(v)} would remove it.` },
+  fix:{
+    pool: () => Object.keys(FIX), n: () => 5,
+    label: v => settings.fixQ === 'fix' ? FIX[v].fix : capital(v), sub: v => settings.fixQ === 'fix' ? (q.answered ? v : '') : FIX[v].say,
+    prompt: () => settings.fixQ === 'fix' ? 'B has one problem. Which move would fix it?' : 'B has one problem. What would you call it?', b: 'B · Problem',
+    summary: () => [settings.fixQ === 'fix' ? 'pick the fix' : 'name the problem', capital(settings.fixLevel)],
+    fx: v => { const F = FIX[v], g = { easy:10, medium:7, hard:4.5 }[settings.fixLevel]; return { type:F.type, eq:[F.f, F.type ? -g * 1.3 : g, F.q || 1] }; },
+    tip: v => `${capital(v)}: ${FIX[v].why}. Fix: ${FIX[v].fix.toLowerCase().replace('khz', 'kHz').replace('hz', 'Hz')}.` },
+  dist:{
+    pool: () => ['clean','dirty'], n: () => 2,
+    label: v => v === 'clean' ? 'Clean' : 'Distorted', sub: () => '',
+    prompt: 'Is B distorted? Loudness is matched, so listen for grit and fuzz.', b: 'B · Test',
+    init: q => { q.statKey = settings.distLevel; },
+    summary: () => [capital(settings.distLevel)],
+    fx: () => ({}), comp: v => v === 'dirty' ? { thr:0, ratio:1, atk:.003, rel:.25, drive:{ easy:16, medium:11, hard:7 }[settings.distLevel] } : null,
+    tip: v => v === 'dirty' ? `B was pushed ${{ easy:16, medium:11, hard:7 }[settings.distLevel]} dB into clipping. Listen to loud vocals, drum hits and cymbals.` : 'B was identical to A.' },
+  pan:{
+    pool: () => settings.panQ === 'phase' ? ['stereo','mono','flip'] : { easy:['-100','0','100'], medium:['-100','-50','0','50','100'], hard:['-100','-66','-33','0','33','66','100'] }[settings.panLevel], n: () => 7,
+    label: v => PHASE[v] ? PHASE[v][0] : v === '0' ? 'Centre' : (+v < 0 ? 'Left' : 'Right') + (Math.abs(v) === 100 ? '' : ' ' + Math.abs(v)), sub: v => PHASE[v] ? PHASE[v][1] : '',
+    prompt: () => settings.panQ === 'phase' ? 'Is B normal stereo, mono, or out of phase? (Use headphones)' : 'Where is B panned? (Use headphones)',
+    b: 'B · Test',
+    summary: () => settings.panQ === 'phase' ? ['stereo, mono or out of phase'] : [{ easy:3, medium:5, hard:7 }[settings.panLevel] + ' positions'],
+    fx: v => {
+      if (PHASE[v]) return { mx:{ stereo:[1,0,0,1], mono:[.5,.5,.5,.5], flip:[1,0,0,-1] }[v] };
+      const a = (+v / 100 + 1) * Math.PI / 4, l = Math.cos(a) * Math.SQRT1_2, r = Math.sin(a) * Math.SQRT1_2; return { mx:[l, r, l, r] };
+    },
+    tip: v => ({ stereo:'B was the original stereo mix.', mono:'B was folded to mono: everything sits in one place in the middle.', flip:'One side had its polarity flipped: the centre feels hollow or inside your head, bass thins out, and it nearly vanishes in mono.' }[v] || 'B was folded to mono, then panned.') },
+  timing:{
+    pool: () => ['early','grid','late'], n: () => 3,
+    label: v => ({ early:'Early', grid:'On the grid', late:'Late' }[v]), sub: v => ({ early:'rushing', grid:'', late:'laid back' }[v]),
+    prompt: 'Is the snare early, late or on the grid?',
+    init: q => { q.bpm = 84 + Math.floor(Math.random() * 30); q.pat = pick(['rock','hats']); q.ms = { easy:50, medium:30, hard:15 }[settings.timeLevel]; },
+    summary: () => [{ easy:50, medium:30, hard:15 }[settings.timeLevel] + ' ms'],
+    beat: v => ({ bpm:q.bpm, pat:q.pat, off:{ early:-q.ms, grid:0, late:q.ms }[v] }),
+    tip: v => (v === 'grid' ? 'The snare was exactly on the beat' : `The snare was ${q.ms} ms ${v}`) + `, at ${q.bpm} BPM. Compare it with the hi-hat that lands on the same beat.` },
   limit:{
     pool: () => ['A','B'], n: () => 2,
     label: v => v, sub: v => q.answered ? (v === q.answer ? 'over-limited' : 'original') : '',
@@ -855,6 +1086,144 @@ const X = {
     summary: () => [capital(settings.limLevel), settings.source === 'file' ? 'My file' : 'Songs'],
     tip: () => { const p = LIMIT[settings.limLevel]; return `${q.answer} went through a hard limiter (threshold ${p.thr} dB), then was pushed ${p.drive} dB into clipping. Listen for flattened drums, pumping and fuzzy peaks.`; } }
 };
+// ---------- Tempo ----------
+function renderTempo(){
+  $('#tBpm').value = q.g; $('#tOut').textContent = q.g + ' BPM'; $('#tBpm').setAttribute('aria-valuetext', q.g + ' BPM');
+  $('#tBpm').disabled = q.answered; $('#tCheck').hidden = q.answered; $('#tTrue').hidden = $('#tMine').hidden = !q.answered;
+}
+function checkTempo(){
+  if (q.answered) return;
+  const me = q, off = Math.abs(q.g - q.answer) / q.answer, r = q.g / q.answer;
+  q.answered = true; q.oct = Math.abs(r - 2) < .08 ? 'double' : Math.abs(r - .5) < .02 ? 'half' : '';
+  q.score = q.oct ? 50 : Math.round(100 * Math.min(1, Math.max(0, (.25 - off) / .23)));   // full within 2%, none past 25%
+  const ok = recordScore(Math.floor(q.answer / 20) * 20, q.score); render();
+  if (ok && settings.auto) setTimeout(() => { if (q === me) newQuestion(); }, 2000);
+}
+function hearTempo(mine){ q.hear = mine; engine.init(); engine.ctx.resume(); applyAudio(true); }
+// ---------- Dictation ----------
+const dictMel = () => q.answer.split(',').map(Number);
+// piano keyboard from lo to hi (midi), widened to white keys at both ends
+function kbHTML(lo, hi, cls, text){
+  const black = m => [1,3,6,8,10].includes(m % 12);
+  if (black(lo)) lo--; if (black(hi)) hi++;
+  let w = 0, n = 0; for (let m = lo; m <= hi; m++) if (!black(m)) n++;
+  let h = '';
+  for (let m = lo; m <= hi; m++){
+    const b = black(m), W = 100 / n;
+    h += `<button class="${b ? 'b' : 'w'} ${cls(m)}" data-m="${m}" aria-label="${noteName(m)}" style="left:${w * W}%;width:${b ? W * .66 : W}%${b ? `;margin-left:${-W * .33}%` : ''}">${text(m)}</button>`;
+    if (!b) w++;
+  }
+  return h;
+}
+function renderDict(){
+  const mel = dictMel();
+  $('#dSlots').innerHTML = mel.map((s, i) => {
+    const t = q.taps[i], c = t == null ? '' : 'f' + (q.answered ? (t === s ? ' good' : ' bad') : '');
+    return `<span class="${c}">${t == null ? '<small>' + (i + 1) + '</small>' : swHTML(t)}${q.answered && t !== s ? `<small>was ${swaraText(s)}</small>` : ''}</span>`;
+  }).join('');
+  $('#kb2').innerHTML = kbHTML(q.sa - 5, q.sa + 12, () => '', m => (m - q.sa) % 12 === 0 ? 'Sa' : '');
+  $('#dCheck').hidden = $('#dUndo').hidden = q.answered; $('#dCheck').disabled = q.taps.length < mel.length; $('#dUndo').disabled = !q.taps.length;
+}
+function checkDict(){
+  const mel = dictMel(); if (q.answered || q.taps.length < mel.length) return;
+  const me = q, ok = mel.every((s, i) => s === q.taps[i]);
+  q.answered = true; q.guess = q.taps.join(','); record(ok); render();
+  if (ok && settings.auto) setTimeout(() => { if (q === me) newQuestion(); }, 1200);
+}
+// ---------- adaptive practice ----------
+const LEVELS = { tone:['choices','4','6','all'], boost:['amount','15','12','9','6','3'], cut:['amount','15','12','9','6','3'], width:['widthSet','two','three'], two:['amount','15','12','9','6','3'],
+  match:['matchLevel','easy','medium','hard'], ring:['ringLevel','easy','medium','hard'], fix:['fixLevel','easy','medium','hard'], gain:['gainLevel','easy','medium','hard'], limit:['limLevel','easy','medium','hard'],
+  dist:['distLevel','easy','medium','hard'], pan:['panLevel','easy','medium','hard'], intervals:['ivSet','simple','diatonic','all'], chords:['chordSet','basic','triads','all'], prog:['progSet','basic','major','all'],
+  scales:['scaleSet','basic','minors','modes','thaat'], degrees:['degSet','135','diatonic','chromatic'], sargam:['melLen','3','4','5'], dict:['melLen','3','4','5'], raag:['raagSet','three','five','all'],
+  sing:['singSet','135','diatonic','chromatic'], timing:['timeLevel','easy','medium','hard'] };
+const run = { ok:0, miss:0, next:null };
+const resetRun = () => { run.ok = run.miss = 0; run.next = null; };
+function adapt(ok){
+  if (!settings.adaptive || !LEVELS[mode] || (mode === 'pan' && settings.panQ === 'phase')) return;
+  if (ok){ run.ok++; run.miss = 0; } else { run.miss++; run.ok = 0; }
+  const [key, ...vals] = LEVELS[mode], i = vals.indexOf(settings[key]), step = run.ok >= 6 ? 1 : run.miss >= 3 ? -1 : 0;
+  if (!step || i < 0) return;
+  run.ok = run.miss = 0;
+  if (vals[i + step]) run.next = { key, val:vals[i + step], up:step > 0 };      // applied when the next question starts
+}
+function applyLevel(){
+  const n = run.next; if (!n) return; run.next = null;
+  settings[n.key] = n.val; saveSettings();
+  const sel = document.querySelector(`.settings select[data-key="${n.key}"]`); sel.value = n.val;
+  const name = sel.parentNode.firstChild.textContent.trim().toLowerCase();
+  toast(`${n.up ? 'Level up' : 'A step easier'}: ${name} is now ${sel.selectedOptions[0].textContent}${n.key === 'amount' ? ' dB' : ''}`);
+}
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); }
+// random index, weighted towards answers you get wrong when adaptive practice is on
+function pickIdx(pool){
+  if (!settings.adaptive) return Math.floor(Math.random() * pool.length);
+  const items = modeStats().items, w = pool.map(v => { const it = items[v]; return 1 + 5 * (1 - (it ? (it.c + 1) / (it.t + 2) : .5)); });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return i;
+  return pool.length - 1;
+}
+// ---------- daily goal, calendar, accuracy chart ----------
+const hist = JSON.parse(localStorage.getItem('earshot.history') || '{}');    // { 'YYYY-MM-DD': { mode: [answered, points] } }
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+const dayTotal = (k, m) => Object.entries(hist[k] || {}).reduce((a, [md, [t, c]]) => !m || md === m ? [a[0] + t, a[1] + c] : a, [0, 0]);
+function logDay(pts){
+  const k = dayKey(), before = dayTotal(k)[0], d = hist[k] ||= {}, e = d[mode] ||= [0, 0];
+  e[0]++; e[1] += pts; localStorage.setItem('earshot.history', JSON.stringify(hist));
+  if (before + 1 === +settings.goal) toast('Daily goal reached');
+}
+function renderToday(){
+  const goal = +settings.goal, done = dayTotal(dayKey())[0], met = n => dayTotal(dayKey(daysAgo(n)))[0] >= goal;
+  let st = met(0) ? 1 : 0; for (let n = 1; met(n); n++) st++;       // today only counts once the goal is met, and doesn't break the streak before then
+  $('#gCount').textContent = `${done}/${goal}`; $('#gText').textContent = done >= goal ? 'goal reached' : 'questions today';
+  $('#gBar').style.width = Math.min(100, done / goal * 100) + '%'; $('#gBarW').setAttribute('aria-valuemax', goal); $('#gBarW').setAttribute('aria-valuenow', Math.min(done, goal));
+  $('#gStreak').textContent = st ? `${st}-day streak` : 'No streak yet';
+  if (!$('#progBox').open) return;
+  const wd = (new Date().getDay() + 6) % 7; let h = ['M','T','W','T','F','S','S'].map(x => `<em>${x}</em>`).join('');
+  for (let n = 28 + wd; n > wd - 7; n--){
+    const d = daysAgo(n), t = n < 0 ? 0 : dayTotal(dayKey(d))[0], l = !t ? '' : t >= goal ? 'l3' : t >= goal / 2 ? 'l2' : 'l1';
+    h += `<i class="${l}${n === 0 ? ' now' : ''}${n < 0 ? ' fut' : ''}" title="${d.toLocaleDateString(undefined, { day:'numeric', month:'short' })}: ${t} question${t === 1 ? '' : 's'}">${d.getDate()}</i>`;
+  }
+  $('#cal').innerHTML = h; renderChart();
+}
+function renderChart(){
+  const box = $('#chart'), m = $('#cWhich').value === 'mode' ? mode : null, pts = [];
+  for (let n = 29; n >= 0; n--){ const d = daysAgo(n), [t, c] = dayTotal(dayKey(d), m); if (t) pts.push({ n, t, v:c / t * 100, name:d.toLocaleDateString(undefined, { day:'numeric', month:'short' }) }); }
+  if (!pts.length){ box.innerHTML = '<div class="empty">Nothing here yet. Your accuracy is tracked from today.</div>'; $('#cTable').innerHTML = ''; return; }
+  const W = box.clientWidth || 260, H = 130, L = 38, R = 10, T = 10, Bt = 18, x = n => L + (29 - n) / 29 * (W - L - R), y = v => T + (100 - v) / 100 * (H - T - Bt);
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy per day over the last 30 days">`;
+  [0,50,100].forEach(v => h += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end">${v}%</text>`);
+  h += `<text x="${L}" y="${H - 3}">30 days ago</text><text x="${W - R}" y="${H - 3}" text-anchor="end">Today</text>`;
+  if (pts.length > 1) h += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + x(p.n) + ' ' + y(p.v)).join('')}" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round"/>`;
+  pts.forEach(p => h += `<circle cx="${x(p.n)}" cy="${y(p.v)}" r="4" fill="var(--info)" stroke="var(--panel)" stroke-width="2"/>`);
+  box.innerHTML = h + '</svg><div class="ctip" hidden></div>';
+  const tip = box.querySelector('.ctip'), svg = box.querySelector('svg');
+  svg.onpointermove = svg.onpointerdown = e => {
+    const r = svg.getBoundingClientRect(), px = e.clientX - r.left, p = pts.reduce((a, b) => Math.abs(x(b.n) - px) < Math.abs(x(a.n) - px) ? b : a);
+    tip.hidden = false; tip.textContent = `${p.name}: ${Math.round(p.v)}% of ${p.t}`;
+    tip.style.left = Math.min(W - 60, Math.max(60, x(p.n))) + 'px'; tip.style.top = Math.max(26, y(p.v) - 8) + 'px';
+  };
+  svg.onpointerleave = () => { tip.hidden = true; };
+  $('#cTable').innerHTML = '<table><tr><th>Day</th><th>Questions</th><th>Accuracy</th></tr>' + pts.slice().reverse().map(p => `<tr><td>${p.name}</td><td>${p.t}</td><td>${Math.round(p.v)}%</td></tr>`).join('') + '</table>';
+}
+function initExtras(){
+  $('#tBpm').oninput = e => { if (!q.answered){ q.g = +e.target.value; renderTempo(); } };
+  $('#tCheck').onclick = checkTempo; $('#tTrue').onclick = () => hearTempo(false); $('#tMine').onclick = () => hearTempo(true);
+  $('#kb2').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const m = +b.dataset.m; playEv([{ m, t:0, d:.9, v:.25 }]);
+    if (!q.answered && q.taps.length < dictMel().length){ q.taps.push(m - q.sa); renderDict(); }
+  };
+  $('#dUndo').onclick = () => { q.taps.pop(); renderDict(); }; $('#dCheck').onclick = checkDict;
+  $('#adaptive').checked = settings.adaptive;
+  $('#adaptive').onchange = e => { settings.adaptive = e.target.checked; resetRun(); saveSettings(); };
+  $('#gGoal').value = settings.goal; $('#gGoal').onchange = e => { settings.goal = e.target.value; saveSettings(); renderToday(); };
+  $('#cWhich').onchange = renderChart; $('#progBox').ontoggle = renderToday;
+  $('#groups').onclick = e => { const b = e.target.closest('button'); if (b) showGroup(b.dataset.g); };
+  // offline: cache the app and the piano samples (songs still need a connection)
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+function showGroup(g){ document.querySelectorAll('#tabs [data-g]').forEach(el => el.classList.toggle('cur', el.dataset.g === g)); }
 // ---------- Sing it back ----------
 const sing = { on:false, held:0, last:0, mute:0 };
 const singTarget = () => q.sa + q.answer;
@@ -987,15 +1356,18 @@ function moveMatch(f, g){
   q.mf = f; q.mg = Math.max(-M_DB, Math.min(M_DB, Math.round(g * 2) / 2));
   setListen('mine'); renderMatch();
 }
+function recordScore(key, total){
+  const m = modeStats(), s = sess(), ok = total >= M_PASS, pts = total / 100, it = m.items[key] ||= { t:0, c:0 };
+  it.t++; it.c += pts; m.total++; s.total++; m.sum = (m.sum || 0) + pts; s.sum = (s.sum || 0) + pts;
+  if (ok){ m.correct++; s.correct++; s.streak++; m.best = Math.max(m.best, s.streak); } else s.streak = 0;
+  saveStats(); logDay(pts); adapt(ok);
+  return ok;
+}
 function checkMatch(){
   if (q.answered || !q.mg) return;
   q.answered = true; q.score = matchScore(q);
-  const me = q, m = modeStats(), s = sess(), ok = q.score.total >= M_PASS, pts = q.score.total / 100;
-  const band = OCT.reduce((a, b) => Math.abs(Math.log2(b / q.tf)) < Math.abs(Math.log2(a / q.tf)) ? b : a);
-  const it = m.items[band] ||= { t:0, c:0 };
-  it.t++; it.c += pts; m.total++; s.total++; m.sum = (m.sum || 0) + pts; s.sum = (s.sum || 0) + pts;
-  if (ok){ m.correct++; s.correct++; s.streak++; m.best = Math.max(m.best, s.streak); } else s.streak = 0;
-  saveStats(); render();
+  const me = q, band = OCT.reduce((a, b) => Math.abs(Math.log2(b / q.tf)) < Math.abs(Math.log2(a / q.tf)) ? b : a);
+  const ok = recordScore(band, q.score.total); render();
   if (ok && settings.auto) setTimeout(() => { if (q === me) newQuestion(); }, 2500);
 }
 function renderMatch(){
@@ -1044,20 +1416,26 @@ function initMatch(){
   addEventListener('resize', () => { if (mode === 'match') renderMatch(); });
 }
 function newQuestion(){
+  applyLevel();
   let pool, n, ans, choices, ctype;
   if (mode === 'match'){ q = makeMatch(); listen = 'target'; startQuestion(); return; }
+  if (mode === 'tempo'){
+    let b; do { b = 60 + Math.floor(Math.random() * 121); } while (q && Math.abs(b - q.answer) < 12);
+    q = { answer:b, g:110, pat:pick(Object.keys(BEATS)), choices:[], answered:false, guess:null, preview:null }; startQuestion(); return;
+  }
   if (mode === 'findsa'){ q = { answer:null, pick:null, choices:[], answered:false, guess:null, preview:null }; startQuestion(); return; }
   if (mode === 'sing'){
     const set = DEG_SETS[settings.singSet], sa = q && q.sa;
-    let a = pick(set); if (q && a === q.answer) a = pick(set.filter(x => x !== a));
+    let a = set[pickIdx(set)]; if (q && a === q.answer) a = pick(set.filter(x => x !== a));
     q = { answer:a, choices:[], answered:false, guess:null, preview:null, sa:settings.singSa === 'random' ? 48 + Math.floor(Math.random() * 12) : +settings.singSa };
     sing.held = 0; sing.cents = 0; engine.loadPiano().catch(() => {}); render();
     if (engine.ctx && engine.ctx.state === 'running') playQuestion();
     return;
   }
-  if (mode === 'sargam'){
+  if (X[mode]?.make) ({ ans, choices } = X[mode].make());
+  else if (mode === 'sargam' || mode === 'dict'){
     let mel = makeMelody(); if (q && mel.join(',') === q.answer) mel = makeMelody();
-    ans = mel.join(','); choices = melodyChoices(mel);
+    ans = mel.join(','); choices = mode === 'dict' ? [] : melodyChoices(mel);
   } else {
     if (X[mode]){ pool = X[mode].pool(); n = X[mode].n(); }
     else if (mode === 'gain'){ pool = GAINSETS[settings.gainLevel]; n = pool.length; }
@@ -1069,11 +1447,13 @@ function newQuestion(){
       pool = COMP_Q[ctype]; n = pool.length;
     }
     else { pool = freqPool(); n = settings.choices === 'all' ? pool.length : +settings.choices; }
-    let idx = Math.floor(Math.random() * pool.length);
+    let idx = pickIdx(pool);
     if (q && pool[idx] === q.answer && pool.length > 3) idx = (idx + 1 + Math.floor(Math.random()*(pool.length-1))) % pool.length;
     ans = pool[idx]; choices = window_(pool, idx, n);
   }
   q = { answer: ans, choices, ctype, answered:false, guess:null, preview:null };
+  if (mode === 'dict') q.taps = [];
+  X[mode]?.init?.(q);
   processed = true;
   if (isMusic(mode)){
     engine.loadPiano().catch(() => {});
@@ -1105,9 +1485,10 @@ function startQuestion(){
 }
 
 // compression needs real dynamics, so noise sources fall back to songs there
-const effSource = () => mode === 'findsa' ? 'song' : (mode === 'comp' || mode === 'limit') && (settings.source === 'pink' || settings.source === 'white') ? 'song' : settings.source;
+const effSource = () => mode === 'findsa' ? 'song' : (['comp','limit','dist','fix'].includes(mode) || (mode === 'pan' && settings.panQ === 'phase')) && (settings.source === 'pink' || settings.source === 'white') ? 'song' : settings.source;
 function sourceKind(){
   if (mode === 'tone') return 'sine';
+  if (isBeat(mode)) return 'beat';
   const src = effSource();
   if (src === 'file' && engine.fileBuf) return 'file';
   if (src === 'song' && engine.songBuf) return 'song';
@@ -1116,12 +1497,15 @@ function sourceKind(){
 function applyAudio(restart){
   const kind = sourceKind();
   const val = q.preview ?? q.answer;
-  if (restart || !engine.playing || engine.kind !== kind) engine.start(kind, val);
-  if (restart) engine.compKey = null;     // new song or question: measure the loudness match afresh
-  engine.setComp(mode === 'comp' ? COMP_PARAMS[val] : mode === 'limit' ? { thr:LIMIT[settings.limLevel].thr, ratio:20, atk:.001, rel:.06, drive:LIMIT[settings.limLevel].drive } : null);
+  if (isBeat(mode) && engine.setBeat(mode === 'tempo' ? { bpm:q.hear ? q.g : q.answer, pat:q.pat } : X.timing.beat(val))) restart = true;
+  if (restart || !engine.playing || engine.kind !== kind){ engine.start(kind, val); engine.compKey = null; }     // new song or question: measure the loudness match afresh
+  engine.setComp(mode === 'comp' ? COMP_PARAMS[val] : mode === 'limit' ? { thr:LIMIT[settings.limLevel].thr, ratio:20, atk:.001, rel:.06, drive:LIMIT[settings.limLevel].drive } : X[mode]?.comp ? X[mode].comp(val) : null);
+  const fx = X[mode]?.fx?.(val); engine.setFx(fx || {});
   if (mode === 'tone'){ engine.setTone(val); engine.setEq(1000, 0, 1); engine.setProcessed(false, 0); }
   else if (mode === 'gain'){ engine.setEq(1000, 0, 1); engine.setProcessed(processed, val); }
   else if (mode === 'comp'){ engine.setEq(1000, 0, 1); engine.setProcessed(processed, 0); }
+  else if (fx){ engine.setEq(...(fx.eq || [1000, 0, 1])); engine.setProcessed(processed, 0); }
+  else if (isBeat(mode)) engine.setProcessed(false, 0);
   else if (mode === 'limit'){ engine.setEq(1000, 0, 1); engine.setProcessed(processed === (q.answer === 'B'), 0); }
   else if (mode === 'findsa') engine.setProcessed(false, 0);
   else if (mode === 'match'){
@@ -1164,12 +1548,12 @@ function answer(i){
 function modeStats(){ return stats[mode] ||= { total:0, correct:0, best:0, items:{} }; }
 function sess(){ return session[mode] ||= { total:0, correct:0, streak:0 }; }
 function record(ok){
-  const m = modeStats(), s = sess(), key = q.statKey ? q.statKey : mode === 'limit' ? settings.limLevel : mode === 'sargam' ? String(q.answer.split(',').length) : String(q.answer);
+  const m = modeStats(), s = sess(), key = q.statKey ? q.statKey : mode === 'limit' ? settings.limLevel : mode === 'sargam' || mode === 'dict' ? String(q.answer.split(',').length) : String(q.answer);
   const it = m.items[key] ||= { t:0, c:0 };
   m.total++; it.t++; s.total++;
   if (ok){ m.correct++; it.c++; s.correct++; s.streak++; m.best = Math.max(m.best, s.streak); }
   else s.streak = 0;
-  saveStats();
+  saveStats(); logDay(ok ? 1 : 0); adapt(ok);
 }
 
 // ---------- rendering ----------
@@ -1184,13 +1568,15 @@ const fullLabel = v => X[mode] ? X[mode].label(v) : mode === 'gain' ? fmtDb(v) :
   : mode === 'degrees' ? (sargamNames() ? `${SARGAM[v]} (${DEG[v]})` : `${DEG[v]} · ${SOL[v]}`)
   : mode === 'chords' ? CHORDS[v].n : mode === 'sargam' ? v.split(',').map(Number).map(swaraText).join(' ')
   : mode === 'comp' ? COMP_LABEL[v][0].toLowerCase() : fmtFull(v);
-const statLabel = k => mode === 'tune' ? k + ' cents' : mode === 'limit' ? capital(k) : mode === 'scales' ? SCALE[k][0] || SCALE[k][1] : mode === 'sargam' ? k + ' notes' : label(isNaN(+k) ? k : +k);
+const statLabel = k => mode === 'tempo' ? `${k}–${+k + 19}` : mode === 'two' ? k : mode === 'dist' ? capital(k) : mode === 'dict' ? k + ' notes' : mode === 'pan' ? (PHASE[k] ? PHASE[k][0] : X.pan.label(k)) : mode === 'fix' ? capital(k) : mode === 'tune' ? k + ' cents' : mode === 'limit' ? capital(k) : mode === 'scales' ? SCALE[k][0] || SCALE[k][1] : mode === 'sargam' ? k + ' notes' : label(isNaN(+k) ? k : +k);
 
+let navMode = null;
 function render(){
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  if (navMode !== mode){ navMode = mode; showGroup(document.querySelector(`#tabs [data-mode="${mode}"]`).parentNode.dataset.g); }
+  document.querySelectorAll('#tabs [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   document.querySelectorAll('[data-for]').forEach(el => {
     el.hidden = !el.dataset.for.split(' ').includes(mode) || (el.dataset.src && el.dataset.src !== effSource())
-      || (el.dataset.iv && settings.ivSet !== 'custom');
+      || (el.dataset.iv && settings.ivSet !== 'custom') || (el.dataset.pan && settings.panQ !== el.dataset.pan);
   });
   const prompts = {
     tone: 'What frequency is this tone?',
@@ -1204,6 +1590,8 @@ function render(){
     comp: COMP_PROMPT[q.ctype] || '',
     match: 'Make Yours sound like Target: drag the point or use the sliders',
     sing: `Sing ${singName(q.answer)}`,
+    tempo: 'How fast is this beat?',
+    dict: 'Play this melody back on the keyboard',
     findsa: 'Find the Sa: tap the note this song feels at home on'
   };
   const xp = X[mode]?.prompt;
@@ -1214,6 +1602,8 @@ function render(){
   $('#setSummary').textContent = '· ' + (X[mode] ? X[mode].summary()
     : mode === 'sing' ? [{ '135':'1-3-5', diatonic:'Major scale', chromatic:'Chromatic' }[settings.singSet], settings.singSa === 'random' ? 'random Sa' : 'Sa = ' + noteName(+settings.singSa), `±${settings.singTol} cents`]
     : mode === 'findsa' ? [src]
+    : mode === 'tempo' ? ['60–180 BPM']
+    : mode === 'dict' ? [settings.melNotes === 'all' ? 'komal + tivra' : 'shuddha', settings.melLen + ' notes', settings.drone === 'on' ? 'drone' : 'no drone', settings.speed]
     : mode === 'intervals' ? [settings.ivSet === 'custom' ? settings.ivCustom.length + ' intervals' : cap(settings.ivSet),
       { up:'ascending', down:'descending', both:'asc + desc', harm:'harmonic' }[settings.ivDir], settings.speed]
     : mode === 'degrees' ? [{ '135':'1-3-5', diatonic:'Major scale', chromatic:'Chromatic' }[settings.degSet], settings.degKey === 'fixed' ? 'key of C' : 'random key', settings.speed]
@@ -1235,12 +1625,13 @@ function render(){
     $('#abA').innerHTML = 'Flat <kbd class="kbd-only">F</kbd>'; $('#abB').innerHTML = 'Target <kbd class="kbd-only">&lt;</kbd>';
     $('#abC').innerHTML = 'Yours <kbd class="kbd-only">&gt;</kbd>';
   }
+  if (X[mode]?.b){ $('#abA').innerHTML = 'A · Original <kbd class="kbd-only">&lt;</kbd>'; $('#abB').innerHTML = X[mode].b + ' <kbd class="kbd-only">&gt;</kbd>'; }
   if (mode === 'limit') ['A','B'].forEach(v => $('#ab' + v).innerHTML = v + (q.answered ? (v === q.answer ? ' · Limited' : ' · Original') : '') + ` <kbd class="kbd-only">${v === 'A' ? '&lt;' : '&gt;'}</kbd>`);
   if (mode === 'intervals') renderIvRef();
 
   const box = $('#choices'); box.innerHTML = '';
   box.classList.toggle('few', q.choices.length <= 6);
-  box.classList.toggle('seqs', mode === 'sargam');
+  box.classList.toggle('seqs', mode === 'sargam' || mode === 'two' || (mode === 'fix' && settings.fixQ === 'fix'));
   q.choices.forEach((v, i) => {
     const b = document.createElement('button');
     b.className = 'choice';
@@ -1258,6 +1649,24 @@ function render(){
   if (mode === 'match'){
     renderMatch();
     if (q.answered) matchFeedback(fb); else { fb.textContent = ''; fb.className = 'feedback'; }
+    renderRuler(); updateTransport(); renderStats();
+    return;
+  }
+  if (mode === 'tempo' || mode === 'dict'){
+    fb.className = 'feedback'; fb.textContent = '';
+    let tip = '', ok = false;
+    if (mode === 'tempo'){
+      renderTempo(); tip = 'Count the beats in your head, then set the slider.';
+      if (q.answered){ ok = q.score >= M_PASS; fb.textContent = `${ok ? '✓ ' : ''}${q.score}/100 · it was ${q.answer} BPM`;
+        tip = q.oct ? `You felt it in ${q.oct} time, which is a common and musical way to hear it.` : q.g === q.answer ? 'Exactly right.' : `Your ${q.g} was ${Math.abs(q.g - q.answer)} BPM too ${q.g > q.answer ? 'fast' : 'slow'}.`; }
+    } else {
+      renderDict(); tip = 'You hear Sa first, then the melody. The keys marked Sa are your anchor.';
+      if (q.answered){ ok = q.guess === q.answer; const n = dictMel().filter((s, i) => s === q.taps[i]).length;
+        fb.textContent = ok ? '✓ Correct' : `✗ ${n} of ${dictMel().length} notes right`;
+        tip = `${dictMel().map(swaraText).join(' ')} · Sa = ${noteName(q.sa)} · notes: ${dictMel().map(s => noteName(q.sa + s)).join(' ')}`; }
+    }
+    if (q.answered) fb.classList.add(ok ? 'good' : 'bad');
+    const el = document.createElement('div'); el.className = 'tip'; el.textContent = tip; fb.appendChild(el);
     renderRuler(); updateTransport(); renderStats();
     return;
   }
@@ -1341,7 +1750,7 @@ function updateTransport(){
   $('#abC').classList.toggle('on', m3 && listen === 'mine');
   let hint = '';
   if (hasSource(mode) && settings.source === 'file' && !engine.fileBuf) hint = 'Choose an audio file (using pink noise until then)';
-  if ((mode === 'comp' || mode === 'limit') && effSource() !== settings.source) hint = (mode === 'comp' ? 'Compression' : 'Mastering') + ' drills use songs: noise has no dynamics to hear';
+  if (hasSource(mode) && mode !== 'findsa' && effSource() !== settings.source) hint = 'This drill always uses songs: you can’t hear it in noise';
   if (mode === 'findsa' && playlist && song && !songLoading && !SONG_KEY.has(song.id)) hint = 'This song’s key hasn’t been checked. Press Next for one that has.';
   if (mode === 'findsa' && q) renderKb();
   if (usingSongs() && songLoading) hint = song ? 'Loading song…' : 'Loading starter playlist…';
@@ -1355,12 +1764,13 @@ function renderStats(){
   $('#sStreak').textContent = s.streak;
   $('#aAcc').textContent = m.total ? Math.round(m.correct / m.total * 100) + '%' : '–';
   $('#aBest').textContent = m.best;
-  const mt = mode === 'match', avg = o => o.total ? Math.round((o.sum || 0) / o.total * 100) : '–';
+  renderToday();
+  const mt = isScored(mode), avg = o => o.total ? Math.round((o.sum || 0) / o.total * 100) : '–';
   $('#sScoreL').textContent = mt ? 'Average score' : 'Score'; $('#sStreakL').textContent = mt ? `Streak (${M_PASS}+)` : 'Streak';
-  $('#aAccL').textContent = mt ? 'All-time average' : 'All-time accuracy'; $('#barsL').textContent = mt ? 'Average score by band' : 'Accuracy by answer';
+  $('#aAccL').textContent = mt ? 'All-time average' : 'All-time accuracy'; $('#barsL').textContent = mt ? (mode === 'tempo' ? 'Average score by BPM' : 'Average score by band') : 'Accuracy by answer';
   if (mt){ $('#sScore').textContent = avg(s); $('#aAcc').textContent = avg(m); }
   const keys = Object.keys(m.items).sort((a, b) => (+a - +b) || a.localeCompare(b));
-  const bars = $('#bars'); bars.classList.toggle('wide', mode === 'prog' || mode === 'scales');
+  const bars = $('#bars'); bars.classList.toggle('wide', ['prog','scales','pan'].includes(mode));
   if (!keys.length){ bars.innerHTML = '<div class="empty">Answer a few questions to see your weak spots.</div>'; return; }
   bars.innerHTML = keys.map(k => {
     const it = m.items[k], pct = it.c / it.t;
@@ -1375,15 +1785,15 @@ function initControls(){
   $('#lo').innerHTML = opts; $('#hi').innerHTML = opts;
   document.querySelectorAll('.settings select').forEach(sel => {
     sel.value = settings[sel.dataset.key];
-    sel.onchange = () => { settings[sel.dataset.key] = sel.value; saveSettings(); sel.blur(); newQuestion(); };
+    sel.onchange = () => { settings[sel.dataset.key] = sel.value; resetRun(); saveSettings(); sel.blur(); newQuestion(); };
   });
   $('#volume').value = settings.volume;
   $('#volume').oninput = e => { settings.volume = +e.target.value; engine.setVolume(settings.volume); saveSettings(); };
   $('#auto').checked = settings.auto;
   $('#auto').onchange = e => { settings.auto = e.target.checked; saveSettings(); };
 
-  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
-    mode = b.dataset.mode; resumeSa = false; localStorage.setItem('earshot.mode', mode);
+  document.querySelectorAll('#tabs [data-mode]').forEach(b => b.onclick = () => {
+    mode = b.dataset.mode; resumeSa = false; resetRun(); localStorage.setItem('earshot.mode', mode);
     const was = engine.playing; q = null; if (sing.on) micStop();
     if (isMusic(mode)) engine.stop();
     newQuestion();
@@ -1418,6 +1828,9 @@ function initControls(){
     else if ((k === '<' || k === ',' || k === 'arrowleft') && hasSource(mode)) setAB(false);   // < = Flat / reference
     else if ((k === '>' || k === '.' || k === 'arrowright') && hasSource(mode)) setAB(true);   // > = EQ'd / changed
     else if (k === 'f' && mode === 'match') setListen('flat');
+    else if (k === 'enter' && mode === 'tempo' && !q.answered) checkTempo();
+    else if (k === 'enter' && mode === 'dict' && !q.answered) checkDict();
+    else if (k === 'backspace' && mode === 'dict'){ if (!q.answered){ q.taps.pop(); renderDict(); } }
     else if (k === 'enter' && mode === 'findsa' && !q.answered) checkSa();
     else if (k === 'enter' && mode === 'match' && !q.answered) checkMatch();
     else if (k === 't' && hasSource(mode)) setAB(mode === 'match' ? listen !== 'mine' : !processed);                                  // T = toggle
@@ -1444,7 +1857,7 @@ function playMusic(v, withCadence, resolveOnly){
     if (settings.chordPlay !== 'arp') notes.forEach(m => ev.push({ m, t, d:1.8 * k, v:vel }));
     return playEv(ev);
   }
-  if (mode === 'sargam'){
+  if (mode === 'sargam' || mode === 'dict'){
     const mel = v.split(',').map(Number), Sa = q.sa, nd = .62 * k, lead = withCadence ? 1.7 * k : .7;
     if (withCadence) ev.push({ m:Sa, t:.3, d:1.0 * k, v:.22 });                        // reference Sa on the piano
     mel.forEach((s, i) => ev.push({ m:Sa + s, t:lead + i * nd, d:i === mel.length - 1 ? nd * 1.6 : nd * .95, v:.24 }));
@@ -1668,7 +2081,7 @@ async function decodeSong(it){
 async function pickSong(item){
   if (!playlist || !playlist.length){
     try { await loadStarter(); }
-    catch(e){ updateTransport(); $('#hint').textContent = 'Could not load the song list — check your connection and press Play again.'; return; }
+    catch(e){ updateTransport(); $('#hint').textContent = 'Could not load songs. Offline? Set Source to Pink noise, or try the Harmony, Melody and Rhythm tabs.'; return; }
   }
   if (!playlist.length){ updateTransport(); return; }
   let tries = 0;
@@ -1690,7 +2103,7 @@ async function pickSong(item){
     } catch(e){ if (song !== it) return; item = null; }
   }
   songLoading = false; updateTransport();
-  $('#hint').textContent = 'Could not load song previews — check your connection.';
+  $('#hint').textContent = 'Could not load songs. Offline? Set Source to Pink noise, or try the Harmony, Melody and Rhythm tabs.';
 }
 function renderSong(){
   $('#npTitle').textContent = song ? song.t : 'No song loaded';
@@ -1762,6 +2175,7 @@ $('#ivChips').onclick = e => {
 };
 renderChips();
 initSingAndSa();
+initExtras();
 initControls();
 initMatch();
 initSongs();
